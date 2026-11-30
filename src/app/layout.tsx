@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource/space-grotesk/500.css";
 import "@fontsource/space-grotesk/700.css";
+import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
+import "@fontsource/ibm-plex-sans-arabic/600.css";
+import "@fontsource/ibm-plex-sans-arabic/700.css";
 import "./globals.css";
 import { env } from "@/lib/env";
 import { site } from "@/lib/site";
@@ -29,7 +33,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem("scanwerk.theme");if(t!=="l
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang} className="h-full bg-bg" suppressHydrationWarning>
+    <html lang={lang === "en" ? "en" : "de"} className="h-full bg-bg" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

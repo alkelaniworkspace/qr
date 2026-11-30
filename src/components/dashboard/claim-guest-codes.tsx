@@ -1,5 +1,6 @@
 "use client";
 
+import { L } from "@/components/i18n/lang-provider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
@@ -32,7 +33,7 @@ export function ClaimGuestCodes() {
   if (!count) return null;
   return (
     <div className="mb-6 flex items-center gap-3 rounded-2xl border border-mint/30 bg-mint/10 px-4 py-3 text-sm">
-      <Check className="size-4 text-mint" /> {count === 1 ? "1 Code" : `${count} Codes`} aus diesem Browser wurden in dein Konto übernommen.
+      <Check className="size-4 text-mint" /> <L>{count === 1 ? "1 Code" : `${count} Codes`}</L> <L>{"aus diesem Browser wurden in dein Konto übernommen."}</L>
     </div>
   );
 }

@@ -45,7 +45,7 @@ export function LiveThumb({ type, content, className }: { type: CodeTypeId; cont
   };
 
   return (
-    <div ref={box} onPointerEnter={start} onPointerLeave={stop} onTouchEnd={() => window.setTimeout(stop, 2500)}
+    <div dir="ltr" ref={box} onPointerEnter={start} onPointerLeave={stop} onTouchEnd={() => window.setTimeout(stop, 2500)}
       className={cn("relative overflow-hidden bg-hi/[0.04]", className)}>
       {show && scale > 0 && (
         <div ref={glide} className="pointer-events-none absolute inset-x-0 top-0 will-change-transform" inert>

@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Camera, Check, FileText, Loader2, Plus, Sparkles, Trash2, Upload } from "lucide-react";
@@ -33,6 +34,7 @@ const key = () => `k${++seq}`;
 const STEPS = ["Dateien vorbereiten", "Karte lesen", "Kategorien & Preise ordnen"];
 
 export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult, mode: "replace" | "append") => void }) {
+  const l$ = useL();
   const [phase, setPhase] = useState<Phase>({ kind: "pick" });
   const [error, setError] = useState<{ msg: string; upgrade?: boolean } | null>(null);
   const [drag, setDrag] = useState(false);
@@ -136,22 +138,22 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
           className={cn("flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-8 text-center transition", drag ? "border-brand bg-brand/5" : "border-edge-strong bg-hi/[0.03]")}
         >
           <span className="grid size-12 place-items-center rounded-2xl bg-lime text-night"><Sparkles className="size-5" /></span>
-          <p className="mt-3 font-semibold">PDF oder Fotos der Speisekarte</p>
-          <p className="mt-1 max-w-sm text-sm text-dim">Kategorien, Gerichte, Beschreibungen und Preise werden automatisch erkannt. Du prüfst alles, bevor es übernommen wird.</p>
+          <p className="mt-3 font-semibold"><L>{"PDF oder Fotos der Speisekarte"}</L></p>
+          <p className="mt-1 max-w-sm text-sm text-dim"><L>{"Kategorien, Gerichte, Beschreibungen und Preise werden automatisch erkannt. Du prüfst alles, bevor es übernommen wird."}</L></p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <Button type="button" onClick={() => fileRef.current?.click()}><Upload className="size-4" /> Datei wählen</Button>
-            <Button type="button" variant="secondary" onClick={() => camRef.current?.click()}><Camera className="size-4" /> Foto aufnehmen</Button>
+            <Button type="button" onClick={() => fileRef.current?.click()}><Upload className="size-4" /> <L>{"Datei wählen"}</L></Button>
+            <Button type="button" variant="secondary" onClick={() => camRef.current?.click()}><Camera className="size-4" /> <L>{"Foto aufnehmen"}</L></Button>
           </div>
-          <p className="mt-3 text-xs text-faint">PDF bis 20 Seiten oder mehrere Fotos · JPG, PNG, HEIC</p>
+          <p className="mt-3 text-xs text-faint"><L>{"PDF bis 20 Seiten oder mehrere Fotos · JPG, PNG, HEIC"}</L></p>
           <input ref={fileRef} type="file" accept="application/pdf,image/*" multiple hidden onChange={(e) => { start(e.target.files); e.target.value = ""; }} />
           <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { start(e.target.files); e.target.value = ""; }} />
         </div>
-        {error && (
+        <L>{error && (
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-rose/30 bg-rose/10 px-3 py-2 text-sm text-rose">
             <span className="min-w-0 flex-1">{error.msg}</span>
             {error.upgrade && <Link href="/dashboard/billing" className="font-semibold text-fg underline underline-offset-4">Tarife ansehen</Link>}
           </div>
-        )}
+        )}</L>
       </div>
     );
   }
@@ -167,7 +169,7 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
               <div key={i} className="relative shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t} alt="" className={cn("h-24 w-auto rounded-lg border border-edge object-cover transition", i < phase.done ? "opacity-100" : "opacity-50")} />
-                {i < phase.done && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-lime text-night"><Check className="size-3" /></span>}
+                {i < phase.done && <span className="absolute end-1 top-1 grid size-5 place-items-center rounded-full bg-lime text-night"><Check className="size-3" /></span>}
               </div>
             ))}
           </div>
@@ -183,7 +185,7 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-dim">{phase.msg}</p>
+        <p className="mt-3 text-xs text-dim"><L>{phase.msg}</L></p>
       </div>
     );
   }
@@ -197,18 +199,18 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-edge-strong bg-hi/[0.03] px-4 py-3">
         <FileText className="size-4 text-dim" />
-        <p className="min-w-0 flex-1 text-sm"><b>{sections.length} Kategorien · {count} Gerichte</b>{open > 0 && <span className="text-gold"> · {open} zum Prüfen</span>}</p>
-        <button type="button" onClick={() => { setPhase({ kind: "pick" }); setSections([]); setError(null); }} className="text-xs font-semibold text-dim hover:text-fg">Neu hochladen</button>
+        <p className="min-w-0 flex-1 text-sm"><b>{sections.length} <L>{"Kategorien ·"}</L> {count} <L>{"Gerichte"}</L></b>{open > 0 && <span className="text-gold"> · {open} <L>{"zum Prüfen"}</L></span>}</p>
+        <button type="button" onClick={() => { setPhase({ kind: "pick" }); setSections([]); setError(null); }} className="text-xs font-semibold text-dim hover:text-fg"><L>{"Neu hochladen"}</L></button>
       </div>
-      {error && <p className="mt-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm">{error.msg}</p>}
+      <L>{error && <p className="mt-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm">{error.msg}</p>}</L>
 
       {infoRows.length > 0 && (
         <div className="mt-3 rounded-2xl border border-edge p-3">
-          <p className="text-xs font-semibold text-dim">Restaurant (wird nur in leere Felder übernommen)</p>
+          <p className="text-xs font-semibold text-dim"><L>{"Restaurant (wird nur in leere Felder übernommen)"}</L></p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {infoRows.map(([k, label]) => (
               <label key={k} className="block text-xs text-faint">
-                {label}
+                <L>{label}</L>
                 <input value={info[k] ?? ""} onChange={(e) => setInfo((v) => ({ ...v, [k]: e.target.value }))} className="mt-0.5 w-full rounded-lg border border-edge bg-bg/60 px-2.5 py-1.5 text-sm text-fg outline-none focus:border-brand" />
               </label>
             ))}
@@ -216,49 +218,49 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
         </div>
       )}
 
-      <div className="mt-3 max-h-[62vh] space-y-3 overflow-y-auto pr-1">
+      <div className="mt-3 max-h-[62vh] space-y-3 overflow-y-auto pe-1">
         {sections.map((s) => (
           <div key={s.key} className="rounded-2xl border border-edge">
             <div className="flex items-center gap-2 border-b border-edge px-3 py-2">
-              <input value={s.title} onChange={(e) => upd(s.key, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" aria-label="Kategorie" />
+              <input value={s.title} onChange={(e) => upd(s.key, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" aria-label={l$("Kategorie")} />
               <span className="text-xs text-faint">{s.items.length}</span>
-              <button type="button" onClick={() => setSections((all) => all.filter((x) => x.key !== s.key))} aria-label="Kategorie entfernen" className="grid size-7 place-items-center rounded-lg text-faint hover:bg-hi/5 hover:text-rose"><Trash2 className="size-3.5" /></button>
+              <button type="button" onClick={() => setSections((all) => all.filter((x) => x.key !== s.key))} aria-label={l$("Kategorie entfernen")} className="grid size-7 place-items-center rounded-lg text-faint hover:bg-hi/5 hover:text-rose"><Trash2 className="size-3.5" /></button>
             </div>
             <ul className="divide-y divide-edge">
               {s.items.map((it) => (
                 <li key={it.key} className={cn("flex gap-2 px-3 py-2", it.check && "bg-gold/10")}>
                   <div className="min-w-0 flex-1">
                     <div className="flex gap-2">
-                      <input value={it.name} onChange={(e) => updItem(s.key, it.key, { name: e.target.value })} placeholder="Name" className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none" />
+                      <input value={it.name} onChange={(e) => updItem(s.key, it.key, { name: e.target.value })} placeholder={l$("Name")} className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none" />
                       {it.variants?.length ? (
                         <span className="shrink-0 text-xs text-dim">{it.variants.map((v) => `${v.label} ${v.price}`).join(" · ")}</span>
                       ) : (
-                        <input value={it.price ?? ""} onChange={(e) => updItem(s.key, it.key, { price: e.target.value, check: e.target.value ? undefined : it.check })} placeholder="Preis" className="w-20 shrink-0 bg-transparent text-right text-sm tabular-nums outline-none" />
+                        <input value={it.price ?? ""} onChange={(e) => updItem(s.key, it.key, { price: e.target.value, check: e.target.value ? undefined : it.check })} placeholder={l$("Preis")} className="w-20 shrink-0 bg-transparent text-end text-sm tabular-nums outline-none" />
                       )}
                     </div>
-                    <input value={it.description ?? ""} onChange={(e) => updItem(s.key, it.key, { description: e.target.value })} placeholder="Beschreibung" className="w-full bg-transparent text-xs text-dim outline-none" />
+                    <input value={it.description ?? ""} onChange={(e) => updItem(s.key, it.key, { description: e.target.value })} placeholder={l$("Beschreibung")} className="w-full bg-transparent text-xs text-dim outline-none" />
                     {it.check && (
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-gold">
                         <AlertTriangle className="size-3.5" /> {it.check}
-                        <button type="button" onClick={() => updItem(s.key, it.key, { check: undefined })} className="ml-1 font-semibold underline underline-offset-2">Passt</button>
+                        <button type="button" onClick={() => updItem(s.key, it.key, { check: undefined })} className="ms-1 font-semibold underline underline-offset-2"><L>{"Passt"}</L></button>
                       </p>
                     )}
                   </div>
-                  <button type="button" onClick={() => upd(s.key, (x) => ({ ...x, items: x.items.filter((i) => i.key !== it.key) }))} aria-label="Gericht entfernen" className="grid size-7 shrink-0 place-items-center rounded-lg text-faint hover:bg-hi/5 hover:text-rose"><Trash2 className="size-3.5" /></button>
+                  <button type="button" onClick={() => upd(s.key, (x) => ({ ...x, items: x.items.filter((i) => i.key !== it.key) }))} aria-label={l$("Gericht entfernen")} className="grid size-7 shrink-0 place-items-center rounded-lg text-faint hover:bg-hi/5 hover:text-rose"><Trash2 className="size-3.5" /></button>
                 </li>
               ))}
             </ul>
             <button type="button" onClick={() => upd(s.key, (x) => ({ ...x, items: [...x.items, { key: key(), name: "", description: "", price: "", tags: "", image: "", variants: [], badges: [], soldOut: false }] }))} className="flex w-full items-center gap-1.5 px-3 py-2 text-xs font-semibold text-dim hover:text-fg">
-              <Plus className="size-3.5" /> Gericht
+              <Plus className="size-3.5" /> <L>{"Gericht"}</L>
             </button>
           </div>
         ))}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={() => finish("replace")}>Karte ersetzen</Button>
-        <Button type="button" variant="secondary" onClick={() => finish("append")}>Ergänzen</Button>
-        <p className="w-full text-xs text-faint sm:ml-2 sm:w-auto sm:flex-1">Fotos und Allergene kannst du danach im Editor ergänzen.</p>
+        <Button type="button" onClick={() => finish("replace")}><L>{"Karte ersetzen"}</L></Button>
+        <Button type="button" variant="secondary" onClick={() => finish("append")}><L>{"Ergänzen"}</L></Button>
+        <p className="w-full text-xs text-faint sm:ms-2 sm:w-auto sm:flex-1"><L>{"Fotos und Allergene kannst du danach im Editor ergänzen."}</L></p>
       </div>
     </div>
   );

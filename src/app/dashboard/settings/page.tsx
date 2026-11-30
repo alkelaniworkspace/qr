@@ -14,7 +14,8 @@ export default async function SettingsPage() {
   const { data: prof } = await supabase.from("profiles").select("full_name, notify_product, notify_reports, role, avatar_url").eq("id", user.id).maybeSingle();
   const p = prof as { full_name: string | null; notify_product: boolean; notify_reports: boolean; role: string; avatar_url: string | null } | null;
   const providers = Array.from(new Set((user.identities ?? []).map((i) => i.provider)));
-  const lang = (await cookies()).get(LANG_COOKIE)?.value === "en" ? "en" : "de";
+  const raw = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang = raw === "en" || raw === "ar" ? raw : "de";
   return (
     <SettingsView
       userId={user.id}

@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useEffect, useState } from "react";
 import { BarChart3, Download, RefreshCw, Trophy } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -11,6 +12,7 @@ type Tally = { total: number; counts: number[] };
  * by their session, guest owners by their private edit token.
  */
 export function PollResults({ slug, options, token, className }: { slug: string; options: { label: string }[]; token?: string | null; className?: string }) {
+  const l$ = useL();
   const [tally, setTally] = useState<Tally | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "hidden">("loading");
   const [tick, setTick] = useState(0);
@@ -54,18 +56,18 @@ export function PollResults({ slug, options, token, className }: { slug: string;
   return (
     <div className={cn("card p-5", className)}>
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-display text-lg"><BarChart3 className="size-5" /> Ergebnisse</p>
+        <p className="flex items-center gap-2 font-display text-lg"><BarChart3 className="size-5" /> <L>{"Ergebnisse"}</L></p>
         <div className="flex items-center gap-1">
-          <span className="mr-1 inline-flex items-center gap-1.5 text-xs text-faint"><span className="size-1.5 animate-pulse-dot rounded-full bg-mint" /> live</span>
-          <button type="button" onClick={() => setTick((t) => t + 1)} aria-label="Aktualisieren" className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><RefreshCw className="size-3.5" /></button>
-          {total > 0 && <button type="button" onClick={csv} aria-label="Als CSV herunterladen" className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><Download className="size-3.5" /></button>}
+          <span className="me-1 inline-flex items-center gap-1.5 text-xs text-faint"><span className="size-1.5 animate-pulse-dot rounded-full bg-mint" /> <L>{"live"}</L></span>
+          <button type="button" onClick={() => setTick((t) => t + 1)} aria-label={l$("Aktualisieren")} className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><RefreshCw className="size-3.5" /></button>
+          {total > 0 && <button type="button" onClick={csv} aria-label={l$("Als CSV herunterladen")} className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><Download className="size-3.5" /></button>}
         </div>
       </div>
       {state === "hidden" ? (
-        <p className="mt-3 text-sm text-dim">Ergebnisse sind gerade nicht abrufbar.</p>
+        <p className="mt-3 text-sm text-dim"><L>{"Ergebnisse sind gerade nicht abrufbar."}</L></p>
       ) : (
         <>
-          <p className="mt-1 text-sm text-dim">{state === "loading" ? "Lade …" : `${total} ${total === 1 ? "Stimme" : "Stimmen"}`}</p>
+          <p className="mt-1 text-sm text-dim"><L>{state === "loading" ? "Lade …" : `${total} ${total === 1 ? "Stimme" : "Stimmen"}`}</L></p>
           <ul className="mt-4 space-y-3">
             {options.map((o, i) => {
               const n = counts[i] ?? 0;
@@ -73,7 +75,7 @@ export function PollResults({ slug, options, token, className }: { slug: string;
               return (
                 <li key={i}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="flex min-w-0 items-center gap-1.5 font-semibold"><span className="truncate">{o.label || `Antwort ${i + 1}`}</span>{i === lead && n > 0 && <Trophy className="size-3.5 shrink-0 text-gold" />}</span>
+                    <span className="flex min-w-0 items-center gap-1.5 font-semibold"><span className="truncate"><L>{o.label || `Antwort ${i + 1}`}</L></span>{i === lead && n > 0 && <Trophy className="size-3.5 shrink-0 text-gold" />}</span>
                     <span className="shrink-0 tabular-nums text-dim">{n} · <b className="text-fg">{p} %</b></span>
                   </div>
                   <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-hi/10">

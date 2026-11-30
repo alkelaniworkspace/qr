@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import { cn } from "@/lib/cn";
 
 const dShort = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit" });
@@ -41,7 +42,7 @@ export function ScanSeries({ series }: { series: { date: string; scans: number }
       </svg>
       {peak.scans > 0 && (
         <p className="mt-3 text-xs text-dim">
-          Stärkster Tag: <span className="font-bold text-brand">{dShort.format(new Date(peak.date))}</span> mit {peak.scans} Scans
+          <L>{"Stärkster Tag:"}</L> <span className="font-bold text-brand">{dShort.format(new Date(peak.date))}</span> <L>{"mit"}</L> {peak.scans} <L>{"Scans"}</L>
         </p>
       )}
     </div>
@@ -64,7 +65,7 @@ export function HourStrip({ hours }: { hours: { hour: number; n: number }[] }) {
         ))}
       </div>
       <div className="mt-2 flex justify-between text-[11px] text-faint">
-        <span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>23 Uhr</span>
+        <span><L>{"0 Uhr"}</L></span><span>6</span><span>12</span><span>18</span><span><L>{"23 Uhr"}</L></span>
       </div>
     </div>
   );
@@ -79,7 +80,7 @@ export function Breakdown({ items, total, empty = "Noch keine Daten" }: { items:
         return (
           <li key={it.label}>
             <div className="mb-1 flex justify-between text-sm">
-              <span className="truncate">{it.label}</span>
+              <span className="truncate"><L>{it.label}</L></span>
               <span className="tabular-nums text-dim">{it.n} · {pct} %</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-hi/[0.06]">

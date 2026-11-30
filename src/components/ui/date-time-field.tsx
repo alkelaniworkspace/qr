@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, X } from "lucide-react";
@@ -32,6 +33,7 @@ function label(v: string, withTime: boolean) {
 }
 
 export function DateTimeField({ id, value, onChange, withTime = true, placeholder, invalid }: { id?: string; value: string; onChange: (v: string) => void; withTime?: boolean; placeholder?: string; invalid?: boolean }) {
+  const l$ = useL();
   const auto = useId();
   const fieldId = id ?? auto;
   const [open, setOpen] = useState(false);
@@ -90,16 +92,16 @@ export function DateTimeField({ id, value, onChange, withTime = true, placeholde
         aria-expanded={open}
         onClick={() => { if (date) setView(new Date(date.getFullYear(), date.getMonth(), 1)); setOpen((o) => !o); }}
         className={cn(
-          "group flex h-12 w-full items-center gap-3 rounded-2xl border bg-surface px-3.5 text-left text-[15px] transition",
+          "group flex h-12 w-full items-center gap-3 rounded-2xl border bg-surface px-3.5 text-start text-[15px] transition",
           open ? "border-brand ring-4 ring-brand/15" : invalid ? "border-rose" : "border-edge hover:border-edge-strong",
         )}
       >
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl transition", value ? "bg-brand text-on-brand" : "bg-hi/[0.06] text-dim group-hover:text-fg")}>
           <CalendarDays className="size-4" />
         </span>
-        <span className={cn("min-w-0 flex-1 truncate", value ? "font-medium text-fg" : "text-faint")}>{value ? label(value, withTime) : placeholder ?? (withTime ? "Datum und Uhrzeit wählen" : "Datum wählen")}</span>
+        <span className={cn("min-w-0 flex-1 truncate", value ? "font-medium text-fg" : "text-faint")}><L>{value ? label(value, withTime) : placeholder ?? (withTime ? "Datum und Uhrzeit wählen" : "Datum wählen")}</L></span>
         {value && (
-          <span role="button" tabIndex={0} aria-label="Leeren" onClick={(e) => { e.stopPropagation(); onChange(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); onChange(""); } }}
+          <span role="button" tabIndex={0} aria-label={l$("Leeren")} onClick={(e) => { e.stopPropagation(); onChange(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); onChange(""); } }}
             className="grid size-7 place-items-center rounded-lg text-faint hover:bg-hi/[0.06] hover:text-fg"><X className="size-3.5" /></span>
         )}
       </button>
@@ -108,12 +110,12 @@ export function DateTimeField({ id, value, onChange, withTime = true, placeholde
         {open && (
           <motion.div
             role="dialog"
-            aria-label="Datum wählen"
+            aria-label={l$("Datum wählen")}
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.2, 0.7, 0.2, 1] }}
-            className={cn("absolute left-0 top-[calc(100%+8px)] z-50 origin-top-left overflow-hidden rounded-[22px] border border-edge-strong bg-solid shadow-[0_30px_80px_-30px_rgb(0_0_0/0.55)]", withTime ? "w-[min(560px,calc(100vw-40px))]" : "w-[min(340px,calc(100vw-40px))]")}
+            className={cn("absolute start-0 top-[calc(100%+8px)] z-50 origin-top-left overflow-hidden rounded-[22px] border border-edge-strong bg-solid shadow-[0_30px_80px_-30px_rgb(0_0_0/0.55)]", withTime ? "w-[min(560px,calc(100vw-40px))]" : "w-[min(340px,calc(100vw-40px))]")}
           >
             <div className="flex gap-1.5 overflow-x-auto border-b border-edge p-2.5 [scrollbar-width:none]">
               {quick.map(([l, d]) => (
@@ -126,13 +128,13 @@ export function DateTimeField({ id, value, onChange, withTime = true, placeholde
             <div className={cn("grid", withTime && "sm:grid-cols-[1fr_150px]")}>
               <div className="p-3.5">
                 <div className="mb-2 flex items-center justify-between">
-                  <button type="button" aria-label="Vorheriger Monat" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className="grid size-9 place-items-center rounded-xl text-dim hover:bg-hi/[0.06] hover:text-fg"><ChevronLeft className="size-4" /></button>
+                  <button type="button" aria-label={l$("Vorheriger Monat")} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className="grid size-9 place-items-center rounded-xl text-dim hover:bg-hi/[0.06] hover:text-fg"><ChevronLeft className="size-4" /></button>
                   <AnimatePresence mode="wait">
                     <motion.p key={view.toISOString()} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className="font-display text-[16px]">
                       {MONTHS[view.getMonth()]} {view.getFullYear()}
                     </motion.p>
                   </AnimatePresence>
-                  <button type="button" aria-label="Nächster Monat" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} className="grid size-9 place-items-center rounded-xl text-dim hover:bg-hi/[0.06] hover:text-fg"><ChevronRight className="size-4" /></button>
+                  <button type="button" aria-label={l$("Nächster Monat")} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} className="grid size-9 place-items-center rounded-xl text-dim hover:bg-hi/[0.06] hover:text-fg"><ChevronRight className="size-4" /></button>
                 </div>
                 <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-faint">
                   {DAYS.map((d) => <span key={d} className="py-1">{d}</span>)}
@@ -157,8 +159,8 @@ export function DateTimeField({ id, value, onChange, withTime = true, placeholde
                 </div>
               </div>
               {withTime && (
-                <div className="border-t border-edge sm:border-l sm:border-t-0">
-                  <p className="flex items-center gap-1.5 px-3.5 pt-3.5 text-[12px] font-semibold text-dim"><Clock className="size-3.5" /> Uhrzeit</p>
+                <div className="border-t border-edge sm:border-s sm:border-t-0">
+                  <p className="flex items-center gap-1.5 px-3.5 pt-3.5 text-[12px] font-semibold text-dim"><Clock className="size-3.5" /> <L>{"Uhrzeit"}</L></p>
                   <div ref={timeList} className="mt-2 grid max-h-[272px] grid-cols-3 gap-1 overflow-y-auto px-2.5 pb-3 [scrollbar-width:thin] sm:grid-cols-1">
                     {TIMES.map((t) => {
                       const on = t === (time || "");
@@ -174,8 +176,8 @@ export function DateTimeField({ id, value, onChange, withTime = true, placeholde
               )}
             </div>
             <div className="flex items-center justify-between border-t border-edge px-3.5 py-2.5">
-              <span className="truncate text-[12px] text-faint">{value ? label(value, withTime) : "Noch nichts gewählt"}</span>
-              <button type="button" onClick={() => setOpen(false)} className="btn-cta rounded-full px-4 py-1.5 text-[13px] font-semibold">Fertig</button>
+              <span className="truncate text-[12px] text-faint"><L>{value ? label(value, withTime) : "Noch nichts gewählt"}</L></span>
+              <button type="button" onClick={() => setOpen(false)} className="btn-cta rounded-full px-4 py-1.5 text-[13px] font-semibold"><L>{"Fertig"}</L></button>
             </div>
           </motion.div>
         )}

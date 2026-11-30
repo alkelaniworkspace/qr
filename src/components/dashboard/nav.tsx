@@ -1,5 +1,6 @@
 "use client";
 
+import { L } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClipboardList, CreditCard, LayoutGrid, Plus, Zap } from "lucide-react";
@@ -29,7 +30,7 @@ export function DashboardNav() {
             )}
           >
             <Icon className={cn("size-4", active && "text-brand")} strokeWidth={2.2} />
-            {label}
+            <L>{label}</L>
           </Link>
         );
       })}

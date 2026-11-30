@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import { requireAdmin, ACTION_LABEL, type AuditRow } from "@/lib/admin";
 import { dtf } from "@/components/admin/bits";
 import { cn } from "@/lib/cn";
@@ -31,7 +32,7 @@ export default async function AdminLogPage() {
   const rows = (data ?? []) as AuditRow[];
   return (
     <div className="mt-6 animate-rise">
-      <p className="text-sm text-dim">Jede Admin-Aktion wird hier festgehalten: wer, was, wann.</p>
+      <p className="text-sm text-dim"><L>{"Jede Admin-Aktion wird hier festgehalten: wer, was, wann."}</L></p>
       <div className="card mt-5 overflow-hidden">
         {rows.map((r) => (
           <div key={r.id} className="flex items-start gap-4 border-b border-edge px-5 py-3.5 last:border-0">
@@ -40,13 +41,13 @@ export default async function AdminLogPage() {
               <p className="text-sm"><b className="font-semibold">{ACTION_LABEL[r.action] ?? r.action}</b>{(r.target_code || r.target_email) && <span className="text-dim"> · {r.target_code ?? r.target_email}</span>}</p>
               {detail(r.details ?? {}) && <p className="mt-0.5 text-[12.5px] text-dim">{detail(r.details ?? {})}</p>}
             </div>
-            <div className="shrink-0 text-right text-[12px] text-faint">
+            <div className="shrink-0 text-end text-[12px] text-faint">
               <p>{dtf.format(new Date(r.created_at))}</p>
               <p>{r.admin_email}</p>
             </div>
           </div>
         ))}
-        {!rows.length && <p className="px-5 py-16 text-center text-dim">Noch keine Aktionen.</p>}
+        {!rows.length && <p className="px-5 py-16 text-center text-dim"><L>{"Noch keine Aktionen."}</L></p>}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { L } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Gauge, Gift, History, QrCode, Trash2, Users } from "lucide-react";
@@ -22,7 +23,7 @@ export function AdminNav() {
         const on = t.exact ? path === t.href : t.href.includes("?") ? false : path.startsWith(t.href);
         return (
           <Link key={t.href} href={t.href} className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition", on ? "bg-fg text-bg" : "text-dim hover:text-fg")}>
-            <t.icon className="size-4" /> {t.label}
+            <t.icon className="size-4" /> <L>{t.label}</L>
           </Link>
         );
       })}

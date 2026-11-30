@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Download, PenLine, Plus, Printer, Trash2 } from "lucide-react";
@@ -25,6 +26,7 @@ function svgFor(c: LocalCode, size: number) {
 const noop = () => () => {};
 
 export function LocalCodes() {
+  const l$ = useL();
   const client = useSyncExternalStore(noop, () => true, () => false);
   const [, setVersion] = useState(0);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -41,18 +43,18 @@ export function LocalCodes() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl leading-none sm:text-6xl">
-            Meine <span className="text-brand glow-text">Codes</span>
+            <L>{"Meine"}</L> <span className="text-brand glow-text"><L>{"Codes"}</L></span>
           </h1>
-          <p className="mt-3 max-w-xl text-dim">Gespeichert in diesem Browser, ohne Konto. Die Codes selbst funktionieren überall und für immer.</p>
+          <p className="mt-3 max-w-xl text-dim"><L>{"Gespeichert in diesem Browser, ohne Konto. Die Codes selbst funktionieren überall und für immer."}</L></p>
         </div>
-        <ButtonLink href="/studio" size="lg" className="shine"><Plus className="size-4" /> Neuer Code</ButtonLink>
+        <ButtonLink href="/studio" size="lg" className="shine"><Plus className="size-4" /> <L>{"Neuer Code"}</L></ButtonLink>
       </div>
 
       {codes && codes.length === 0 && (
         <div className="card mt-10 grid place-items-center px-6 py-20 text-center">
-          <p className="font-display text-2xl">Noch keine Codes</p>
-          <p className="mt-2 text-dim">In 4 Schritten zum fertigen Code und Poster.</p>
-          <ButtonLink href="/studio" className="mt-6"><Plus className="size-4" /> Ersten Code erstellen</ButtonLink>
+          <p className="font-display text-2xl"><L>{"Noch keine Codes"}</L></p>
+          <p className="mt-2 text-dim"><L>{"In 4 Schritten zum fertigen Code und Poster."}</L></p>
+          <ButtonLink href="/studio" className="mt-6"><Plus className="size-4" /> <L>{"Ersten Code erstellen"}</L></ButtonLink>
         </div>
       )}
 
@@ -70,17 +72,17 @@ export function LocalCodes() {
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-elevated text-brand"><TypeIcon name={def.icon} className="size-4" /></span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{c.name}</p>
-                    <p className="flex items-center gap-1.5 text-xs text-faint">{c.dynamic ? <span className="badge bg-brand text-on-brand">Dynamisch</span> : <span className="badge bg-hi/10 text-dim">Statisch</span>} {def.label} · {new Date(c.updatedAt).toLocaleDateString("de-DE")}</p>
+                    <p className="flex items-center gap-1.5 text-xs text-faint">{c.dynamic ? <span className="badge bg-brand text-on-brand"><L>{"Dynamisch"}</L></span> : <span className="badge bg-hi/10 text-dim"><L>{"Statisch"}</L></span>} <L>{def.label}</L> · {new Date(c.updatedAt).toLocaleDateString("de-DE")}</p>
                   </div>
                 </div>
                 <div className="mt-4 grid grid-cols-4 gap-1.5">
-                  <Link href={`/studio?edit=${c.id}`} title="Bearbeiten" className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-hi/25 hover:text-fg"><PenLine className="size-4" /></Link>
-                  <Link href={`/studio?edit=${c.id}&step=4`} title="Drucken" className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-hi/25 hover:text-fg"><Printer className="size-4" /></Link>
-                  <button type="button" title="PNG laden" onClick={() => downloadPng(svgFor(c, 1024), c.name, 2048)} className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-hi/25 hover:text-fg"><Download className="size-4" /></button>
+                  <Link href={`/studio?edit=${c.id}`} title={l$("Bearbeiten")} className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-hi/25 hover:text-fg"><PenLine className="size-4" /></Link>
+                  <Link href={`/studio?edit=${c.id}&step=4`} title={l$("Drucken")} className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-hi/25 hover:text-fg"><Printer className="size-4" /></Link>
+                  <button type="button" title={l$("PNG laden")} onClick={() => downloadPng(svgFor(c, 1024), c.name, 2048)} className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-hi/25 hover:text-fg"><Download className="size-4" /></button>
                   {confirm === c.id ? (
-                    <button type="button" onClick={() => remove(c.id)} className="h-10 rounded-xl bg-rose text-[11px] font-bold text-night">Löschen?</button>
+                    <button type="button" onClick={() => remove(c.id)} className="h-10 rounded-xl bg-rose text-[11px] font-bold text-night"><L>{"Löschen?"}</L></button>
                   ) : (
-                    <button type="button" title="Löschen" onClick={() => setConfirm(c.id)} className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-rose/50 hover:text-rose"><Trash2 className="size-4" /></button>
+                    <button type="button" title={l$("Löschen")} onClick={() => setConfirm(c.id)} className="grid h-10 place-items-center rounded-xl border border-edge text-dim hover:border-rose/50 hover:text-rose"><Trash2 className="size-4" /></button>
                   )}
                 </div>
               </article>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useL } from "@/components/i18n/lang-provider";
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
@@ -16,6 +17,7 @@ function subscribe(cb: () => void) {
 }
 
 export function ThemeToggle() {
+  const l$ = useL();
   const theme = useSyncExternalStore(subscribe, read, () => "dark" as Theme);
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
@@ -30,8 +32,8 @@ export function ThemeToggle() {
         }
         listeners.forEach((l) => l());
       }}
-      aria-label={next === "light" ? "Heller Modus" : "Dunkler Modus"}
-      title={next === "light" ? "Heller Modus" : "Dunkler Modus"}
+      aria-label={l$(next === "light" ? "Heller Modus" : "Dunkler Modus")}
+      title={l$(next === "light" ? "Heller Modus" : "Dunkler Modus")}
       className="grid size-9 place-items-center rounded-xl border border-edge text-dim transition hover:border-edge-strong hover:text-fg"
     >
       {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}

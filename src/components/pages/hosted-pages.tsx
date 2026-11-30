@@ -28,6 +28,8 @@ import { CouponPage, EventPage, LinksPage, PdfPage, ReviewPage, SitePage, VCardP
 function Shell({ d, children, branding = true }: { d: Design; children: React.ReactNode; branding?: boolean }) {
   return (
     <div
+      dir="ltr"
+      lang="de"
       className="pg relative isolate min-h-screen overflow-x-clip bg-[var(--pg-bg)] text-[var(--pg-fg)]"
       data-btn={d.button}
       data-card={d.card}

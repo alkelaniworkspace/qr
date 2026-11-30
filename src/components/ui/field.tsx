@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import { cn } from "@/lib/cn";
 
 export const inputClass =
@@ -26,23 +27,24 @@ export function FieldShell({
   className?: string;
   children: React.ReactNode;
 }) {
+  const star = label?.endsWith(" *");
   return (
     <div className={className}>
-      {label && <Label htmlFor={htmlFor}>{label}</Label>}
+      {label && <Label htmlFor={htmlFor}>{star ? <><L>{label.slice(0, -2)}</L> *</> : <L>{label}</L>}</Label>}
       {children}
-      {error ? <p className="mt-1.5 text-xs text-rose">{error}</p> : hint ? <p className="mt-1.5 text-xs text-faint">{hint}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-rose"><L>{error}</L></p> : hint ? <p className="mt-1.5 text-xs text-faint"><L>{hint}</L></p> : null}
     </div>
   );
 }
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cn(inputClass, props.className)} />;
+  return <input dir="auto" {...props} className={cn(inputClass, props.className)} />;
 }
 
 export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea rows={3} {...props} className={cn(inputClass, "h-auto py-3 leading-relaxed", props.className)} />;
+  return <textarea dir="auto" rows={3} {...props} className={cn(inputClass, "h-auto py-3 leading-relaxed", props.className)} />;
 }
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cn(inputClass, "appearance-none pr-8", props.className)} />;
+  return <select {...props} className={cn(inputClass, "appearance-none pe-8", props.className)} />;
 }

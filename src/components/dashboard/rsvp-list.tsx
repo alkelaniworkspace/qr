@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useEffect, useState } from "react";
 import { Download, MailCheck, RefreshCw, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -8,6 +9,7 @@ type Row = { name: string; email: string; guests: number; confirmed: boolean; at
 
 /** Organiser view of event registrations (owner session or guest edit token). */
 export function RsvpList({ slug, token, className }: { slug: string; token?: string | null; className?: string }) {
+  const l$ = useL();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -35,10 +37,10 @@ export function RsvpList({ slug, token, className }: { slug: string; token?: str
   return (
     <div className={cn("card p-5", className)}>
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-display text-lg"><Users className="size-5" /> Anmeldungen</p>
+        <p className="flex items-center gap-2 font-display text-lg"><Users className="size-5" /> <L>{"Anmeldungen"}</L></p>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setTick((t) => t + 1)} aria-label="Aktualisieren" className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><RefreshCw className="size-3.5" /></button>
-          {!!rows?.length && <button type="button" onClick={csv} aria-label="Als CSV herunterladen" className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><Download className="size-3.5" /></button>}
+          <button type="button" onClick={() => setTick((t) => t + 1)} aria-label={l$("Aktualisieren")} className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><RefreshCw className="size-3.5" /></button>
+          {!!rows?.length && <button type="button" onClick={csv} aria-label={l$("Als CSV herunterladen")} className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><Download className="size-3.5" /></button>}
         </div>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2">
@@ -54,14 +56,14 @@ export function RsvpList({ slug, token, className }: { slug: string; token?: str
           {rows.slice(0, 50).map((r) => (
             <li key={r.email} className="flex items-center gap-3 py-2.5 text-sm">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-hi/[0.07] font-semibold">{(r.name || r.email).charAt(0).toUpperCase()}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name || "Ohne Namen"}</span><span className="block truncate text-xs text-faint">{r.email}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold"><L>{r.name || "Ohne Namen"}</L></span><span className="block truncate text-xs text-faint">{r.email}</span></span>
               <span className="text-xs text-dim">{r.guests} P.</span>
-              <span className={cn("badge", r.confirmed ? "bg-lime text-night" : "bg-hi/10 text-dim")}>{r.confirmed ? <><MailCheck className="size-3" /> bestätigt</> : "offen"}</span>
+              <span className={cn("badge", r.confirmed ? "bg-lime text-night" : "bg-hi/10 text-dim")}><L>{r.confirmed ? <><MailCheck className="size-3" /> bestätigt</> : "offen"}</L></span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-dim">{rows ? "Noch keine Anmeldungen." : "Lade …"}</p>
+        <p className="mt-4 text-sm text-dim"><L>{rows ? "Noch keine Anmeldungen." : "Lade …"}</L></p>
       )}
     </div>
   );

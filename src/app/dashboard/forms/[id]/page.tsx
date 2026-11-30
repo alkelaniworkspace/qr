@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ export default async function FormEditPage({ params }: { params: Promise<{ id: s
   if (!form) notFound();
   return (
     <div>
-      <Link href="/dashboard/forms" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg"><ArrowLeft className="size-4" /> Formulare</Link>
+      <Link href="/dashboard/forms" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg"><ArrowLeft className="size-4 rtl:-scale-x-100" /> <L>{"Formulare"}</L></Link>
       <FormBuilder
         id={form.id}
         slug={form.slug}

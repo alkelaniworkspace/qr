@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Archive, FolderOpen, Plus, Search, Trash2 } from "lucide-react";
@@ -51,34 +52,34 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
     <div className="animate-rise">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-dim">Übersicht</p>
-          <h1 className="mt-1 font-display text-5xl leading-none">Meine Codes</h1>
+          <p className="text-sm text-dim"><L>{"Übersicht"}</L></p>
+          <h1 className="mt-1 font-display text-5xl leading-none"><L>{"Meine Codes"}</L></h1>
         </div>
-        <ButtonLink href="/studio"><Plus className="size-4" /> Neuer Code</ButtonLink>
+        <ButtonLink href="/studio"><Plus className="size-4" /> <L>{"Neuer Code"}</L></ButtonLink>
       </div>
 
       <nav className="mt-8 inline-flex flex-wrap gap-1 rounded-2xl border border-edge bg-surface p-1">
         {VIEWS.map((v) => (
           <Link key={v.id} href={v.id === "active" ? "/dashboard/codes" : `/dashboard/codes?view=${v.id}`}
             className={cn("inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition", view === v.id ? "bg-fg text-bg" : "text-dim hover:text-fg")}>
-            <v.icon className="size-4" /> {v.label}
+            <v.icon className="size-4" /> <L>{v.label}</L>
             <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", view === v.id ? "bg-bg/15" : "bg-hi/[0.07]")}>{counts[v.id]}</span>
           </Link>
         ))}
       </nav>
 
       {view === "trash" && (
-        <p className="mt-4 max-w-2xl text-sm text-dim">Codes im Papierkorb funktionieren nicht mehr. Du kannst sie 30 Tage lang wiederherstellen, danach werden sie mit ihrer Statistik endgültig gelöscht.</p>
+        <p className="mt-4 max-w-2xl text-sm text-dim"><L>{"Codes im Papierkorb funktionieren nicht mehr. Du kannst sie 30 Tage lang wiederherstellen, danach werden sie mit ihrer Statistik endgültig gelöscht."}</L></p>
       )}
       {view === "archived" && (
-        <p className="mt-4 max-w-2xl text-sm text-dim">Archivierte Codes funktionieren weiter, sie sind nur aus deiner Hauptliste raus. Praktisch für alte Aktionen und Events.</p>
+        <p className="mt-4 max-w-2xl text-sm text-dim"><L>{"Archivierte Codes funktionieren weiter, sie sind nur aus deiner Hauptliste raus. Praktisch für alte Aktionen und Events."}</L></p>
       )}
 
       <form className="mt-5 flex flex-wrap items-center gap-2">
         {view !== "active" && <input type="hidden" name="view" value={view} />}
         <label className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-faint" />
-          <input name="q" defaultValue={q} placeholder="Codes durchsuchen" className="h-11 w-full rounded-xl border border-edge bg-surface pl-11 pr-4 text-sm text-fg outline-none placeholder:text-faint focus:border-brand/60" />
+          <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-faint" />
+          <input name="q" defaultValue={q} placeholder="Codes durchsuchen" className="h-11 w-full rounded-xl border border-edge bg-surface ps-11 pe-4 text-sm text-fg outline-none placeholder:text-faint focus:border-brand/60" />
         </label>
         <select name="type" defaultValue={type} className={select} aria-label="Typ">
           <option value="">Alle Typen</option>
@@ -91,15 +92,15 @@ export default async function CodesPage({ searchParams }: { searchParams: Promis
           <option value="active">Aktiv</option>
           <option value="paused">Pausiert</option>
         </select>
-        <button className="h-11 rounded-xl bg-hi/[0.07] px-5 text-sm font-bold transition hover:bg-brand hover:text-on-brand">Filtern</button>
-        {filtered && <Link href={view === "active" ? "/dashboard/codes" : `/dashboard/codes?view=${view}`} className="px-2 text-sm text-dim hover:text-fg">Zurücksetzen</Link>}
+        <button className="h-11 rounded-xl bg-hi/[0.07] px-5 text-sm font-bold transition hover:bg-brand hover:text-on-brand"><L>{"Filtern"}</L></button>
+        {filtered && <Link href={view === "active" ? "/dashboard/codes" : `/dashboard/codes?view=${view}`} className="px-2 text-sm text-dim hover:text-fg"><L>{"Zurücksetzen"}</L></Link>}
       </form>
 
       {codes.length === 0 ? (
         <div className="card mt-6 px-6 py-16 text-center">
-          <p className="font-display text-3xl">{filtered ? "Nichts gefunden" : view === "trash" ? "Papierkorb ist leer" : view === "archived" ? "Archiv ist leer" : "Noch keine Codes"}</p>
-          <p className="mt-2 text-dim">{filtered ? "Ändere die Filter oder suche nach einem anderen Namen." : view === "active" ? "Erstelle deinen ersten Code in zwei Minuten." : "Hier ist gerade nichts."}</p>
-          {!filtered && view === "active" && <ButtonLink href="/studio" className="mt-6"><Plus className="size-4" /> Code erstellen</ButtonLink>}
+          <p className="font-display text-3xl"><L>{filtered ? "Nichts gefunden" : view === "trash" ? "Papierkorb ist leer" : view === "archived" ? "Archiv ist leer" : "Noch keine Codes"}</L></p>
+          <p className="mt-2 text-dim"><L>{filtered ? "Ändere die Filter oder suche nach einem anderen Namen." : view === "active" ? "Erstelle deinen ersten Code in zwei Minuten." : "Hier ist gerade nichts."}</L></p>
+          {!filtered && view === "active" && <ButtonLink href="/studio" className="mt-6"><Plus className="size-4" /> <L>{"Code erstellen"}</L></ButtonLink>}
         </div>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

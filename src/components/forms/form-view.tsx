@@ -111,7 +111,7 @@ export function FormView({ form, onSubmit, preview, force, selected, onSelect, t
   const vars = cssVars(look, p, dark, font, onAccent);
 
   return (
-    <div style={vars} className={cn("qf relative", preview || thumb ? "min-h-full" : "min-h-dvh", thumb && "pointer-events-none select-none")} data-field={look.field}>
+    <div dir="ltr" lang="de" style={vars} className={cn("qf relative", preview || thumb ? "min-h-full" : "min-h-dvh", thumb && "pointer-events-none select-none")} data-field={look.field}>
       <FormStyles />
       {s.showProgress !== false && !thumb && !steps && state !== "done" && inputs.length > 1 && (
         <div className="sticky top-0 z-20 h-1 w-full bg-[var(--f-line)]">

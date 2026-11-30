@@ -76,6 +76,7 @@ Read it before starting a task. Update the "Last state" and "Open items" section
 | Plans & limits | `src/lib/plans.ts`: Free 1, Start 15, Pro 50, Business 150 dynamic codes, 150+ on request. **Keep in sync with** `plan_dynamic_limit()` in `supabase/migrations/20261116100000_plan_limits_v2.sql` |
 | Pricing | `src/app/preise/page.tsx`, `src/components/marketing/pricing-plans.tsx` (cards + ruler calculator); also used on the home page |
 | Public site | `src/app/page.tsx`, `src/components/marketing/*` (header, footer, hero …) |
+| i18n (app, Arabic) | Studio, dashboard and admin are written in German and wrapped: `<L>{"Text"}</L>` for text, `l$("Text")` (`const l$ = useL()`) for attributes. Arabic comes from `src/lib/i18n-ar.ts` (keyed by the German text; missing keys stay German). Cookie `qlick.lang=ar` (settings → Sprache) sets `lang="ar" dir="rtl"` on the app shell only. Hosted pages and form views force `dir="ltr" lang="de"`. Use logical classes (`ms-/me-/ps-/pe-/start-/end-`) in app UI; arrows get `rtl:-scale-x-100`. New UI text: wrap it and add the Arabic line to `i18n-ar.ts`. |
 | i18n | `src/lib/i18n.ts` (`pick`), `src/lib/i18n-server.ts` (`getT()` for server components), `src/components/i18n/lang-provider.tsx` (`useT()`, `LangSwitch`). Texts are pairs: `T("Deutsch", "English")`. Cookie `qlick.lang`. |
 | Events/RSVP | `src/app/api/rsvp/*`, `supabase/migrations/20261115160000_event_rsvp.sql`, `src/components/dashboard/rsvp-list.tsx` |
 | Polls | `supabase/migrations/20261115150000_polls.sql`, `src/components/dashboard/poll-results.tsx` |
@@ -144,11 +145,17 @@ Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new S
 - Server: `POST /api/menu-import/page` → `extractMenuPage` in `src/lib/menu-import.ts` (vision). Only Pro/Business/admin (else `upgrade: true`), 120 pages/hour per user. Model is configurable via env `ANTHROPIC_MODEL`.
 - Tested locally with a real PDF and a mocked AI response (no key here). **Needs `ANTHROPIC_API_KEY` on Vercel** (owner sets it), then test with a real menu.
 
+### Session 2026-11-30 (late): import categories, cover, Arabic UI
+- Menu import now runs a second AI step (`organizeMenu` + `POST /api/menu-import/organize`, text only) that sorts all dishes into clean, navigable categories (keeps good printed ones, splits mixed ones, merges duplicates). The page prompt also asks for sensible categories.
+- Showcase menu: wide cover banners (ratio ≥ 1.3) are shown whole (`data-wide`, aspect-ratio of the image) instead of cropped into a tall box; profile card overlaps less.
+- Arabic app UI (studio, dashboard, settings, billing, admin, forms builder) with RTL. ~1180 strings in `i18n-ar.ts`. Font: IBM Plex Sans Arabic (fontsource) as fallback; CSS already lists "Thmanyah Sans" first. The owner wants **Thmanyah (خط ثمانية)**: its licence forbids redistributing the files, so the owner downloads it (thmanyah.com, sent by e-mail) and uploads the files; then add `@font-face` for "Thmanyah Sans" (self-hosted woff2 in `public/fonts/`).
+- Not translated yet: the public site (de/en only), print step (`src/components/print/*`, keeps poster texts German on purpose), toast/error texts built with template strings.
+
 ## 8. Open items / ideas
 
 1. **Owner setup:** in Google Cloud OAuth add origins `https://www.qlickqr.com`, `https://qlickqr.com`; in Supabase Auth set Site URL `https://www.qlickqr.com` + redirect `https://www.qlickqr.com/**`; sign up with `info@qlickqr.com` (becomes admin). Resend domain is verified. Enable the Supabase Send Email hook (Auth → Hooks, HTTPS, URL `https://www.qlickqr.com/api/auth/email`), put its secret into Vercel env `SEND_EMAIL_HOOK_SECRET` and redeploy.
    - **Payments go live** once the owner has Qlick's own Stripe account: set `STRIPE_SECRET_KEY`, add webhook endpoint `https://www.qlickqr.com/api/billing/webhook` (events: checkout.session.completed, customer.subscription.*, invoice.paid, invoice.payment_failed) → `STRIPE_WEBHOOK_SECRET`, activate the customer portal in the Stripe dashboard. Before that, still needed: Gewerbe, Stripe account, tax decision (Kleinunternehmer or MwSt), final prices/trial, legal pages (AGB, Widerruf, Impressum, Datenschutz).
-2. **Translate the studio and dashboard to English.** Only the public site is translated so far.
+2. **English for studio/dashboard**: the Arabic mechanism (`<L>`/`l$` + dictionary) can take an `EN` dictionary the same way. Arabic: check the logged-in pages (dashboard, admin) in RTL in production and fix leftovers; add Thmanyah once the owner uploads it.
 3. **Guests (no account)** can still create unlimited dynamic codes server-side (the limit only applies to accounts). Close that if the owner wants it.
 4. **More QR design options** (design panel), requested earlier.
 5. **Test the menu import on real sites and real PDFs/photos** once `ANTHROPIC_API_KEY` is set (needs a link from the owner, e.g. Kepizza).

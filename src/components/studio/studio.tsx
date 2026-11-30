@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,6 +48,7 @@ const GROUPS = [
 ] as const;
 
 export function Studio({ variant, userId, code, dynamicLocked = false, initialType }: Props) {
+  const l$ = useL();
   const router = useRouter();
   const isPublic = variant === "public";
   const types = TYPE_ORDER.filter((t) => !isPublic || CODE_TYPES[t].modes.includes("static"));
@@ -106,15 +108,15 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
   if (!def || !type) {
     return (
       <div className="animate-rise">
-        <p className="text-sm text-dim">Schritt 1 von 2</p>
+        <p className="text-sm text-dim"><L>{"Schritt 1 von 2"}</L></p>
         <h1 className="mt-1 font-display text-5xl leading-[0.95] sm:text-6xl">
-          Was soll dein Code <span className="text-brand glow-text">können?</span>
+          <L>{"Was soll dein Code"}</L> <span className="text-brand glow-text"><L>{"können?"}</L></span>
         </h1>
         {GROUPS.map((group, gi) => (
           <section key={group.id} className="mt-12">
             <div className="mb-4 flex items-baseline gap-3">
-              <h2 className="font-display text-xl">{group.title}</h2>
-              <span className="text-sm text-faint">{group.hint}</span>
+              <h2 className="font-display text-xl"><L>{group.title}</L></h2>
+              <span className="text-sm text-faint"><L>{group.hint}</L></span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {types.filter((t) => CODE_TYPES[t].group === group.id).map((t, i) => {
@@ -126,19 +128,19 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
                     type="button"
                     onClick={() => pickType(t)}
                     style={{ animationDelay: `${(gi * 3 + i) * 40}ms` }}
-                    className="card group flex items-center gap-4 p-4 text-left transition duration-200 animate-rise hover:-translate-y-1 hover:border-brand/50"
+                    className="card group flex items-center gap-4 p-4 text-start transition duration-200 animate-rise hover:-translate-y-1 hover:border-brand/50"
                   >
                     <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-elevated text-brand transition group-hover:bg-brand group-hover:text-on-brand group-hover:shadow-[0_0_24px_-4px_rgb(var(--glow)/0.7)]">
                       <TypeIcon name={d.icon} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 font-bold">
-                        {d.label}
+                        <L>{d.label}</L>
                         {locked && <Lock className="size-3.5 text-faint" />}
                       </span>
-                      <span className="mt-0.5 block truncate text-sm text-dim">{d.description}</span>
+                      <span className="mt-0.5 block truncate text-sm text-dim"><L>{d.description}</L></span>
                     </span>
-                    <ArrowRight className="size-4 shrink-0 -translate-x-1 text-brand opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+                    <ArrowRight className="size-4 shrink-0 -translate-x-1 text-brand opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 rtl:-scale-x-100" />
                   </button>
                 );
               })}
@@ -160,7 +162,7 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
       <div className="min-w-0 animate-rise">
         {variant !== "edit" && !isPublic && (
           <button type="button" onClick={() => setType(null)} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg">
-            <ArrowLeft className="size-4" /> Typ ändern
+            <ArrowLeft className="size-4 rtl:-scale-x-100" /> <L>{"Typ ändern"}</L>
           </button>
         )}
 
@@ -170,20 +172,20 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
           </span>
           <div className="min-w-0 flex-1">
             {isPublic ? (
-              <h1 className="font-display text-4xl leading-none sm:text-5xl">QR-Code <span className="text-brand">erstellen</span></h1>
+              <h1 className="font-display text-4xl leading-none sm:text-5xl"><L>{"QR-Code"}</L> <span className="text-brand"><L>{"erstellen"}</L></span></h1>
             ) : (
               <label className="group flex items-center gap-2">
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={`${def.label} benennen`}
+                  placeholder={l$("Name") === "Name" ? `${def.label} benennen` : `${l$("Name")}: ${l$(def.label)}`}
                   className="w-full bg-transparent font-display text-4xl leading-none text-fg outline-none placeholder:text-faint sm:text-5xl"
                   maxLength={120}
                 />
                 <PenLine className="size-5 shrink-0 text-faint transition group-hover:text-brand" />
               </label>
             )}
-            <p className="mt-2 text-sm text-dim">{def.description}</p>
+            <p className="mt-2 text-sm text-dim"><L>{def.description}</L></p>
           </div>
         </div>
 
@@ -199,7 +201,7 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
                   t === type ? "border-brand bg-brand text-on-brand shadow-[0_3px_0_var(--color-brand-shadow)]" : "border-edge bg-surface text-dim hover:border-hi/25 hover:text-fg",
                 )}
               >
-                <TypeIcon name={CODE_TYPES[t].icon} className="size-4" /> {CODE_TYPES[t].label}
+                <TypeIcon name={CODE_TYPES[t].icon} className="size-4" /> <L>{CODE_TYPES[t].label}</L>
               </button>
             ))}
           </div>
@@ -207,8 +209,8 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
 
         {!isPublic && def.modes.length > 1 && variant !== "edit" && (
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <ModeCard active={mode === "dynamic"} onClick={() => setMode("dynamic")} title="Dynamisch" icon={<Sparkles className="size-4" />} text="Inhalt jederzeit ändern, Scans messen. Empfohlen für Druck." locked={dynamicLocked} />
-            <ModeCard active={mode === "static"} onClick={() => setMode("static")} title="Statisch" icon={<InfinityIcon className="size-4" />} text="Inhalt steckt im Code. Ohne Statistik, für immer gratis." />
+            <ModeCard active={mode === "dynamic"} onClick={() => setMode("dynamic")} title={l$("Dynamisch")} icon={<Sparkles className="size-4" />} text={l$("Inhalt jederzeit ändern, Scans messen. Empfohlen für Druck.")} locked={dynamicLocked} />
+            <ModeCard active={mode === "static"} onClick={() => setMode("static")} title={l$("Statisch")} icon={<InfinityIcon className="size-4" />} text={l$("Inhalt steckt im Code. Ohne Statistik, für immer gratis.")} />
           </div>
         )}
 
@@ -221,7 +223,7 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
               className={cn("inline-flex items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold transition", tab === t ? "bg-brand text-on-brand shadow-[0_3px_0_var(--color-brand-shadow)]" : "text-dim hover:text-fg")}
             >
               <span className={cn("grid size-5 place-items-center rounded-md text-[11px]", tab === t ? "bg-on-brand/15" : "bg-hi/[0.06]")}>{i + 1}</span>
-              <Icon className="size-4" /> {label}
+              <Icon className="size-4" /> <L>{label}</L>
             </button>
           ))}
         </div>
@@ -233,7 +235,7 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
                 <ContentForm fields={def.fields} value={content} errors={errors} onChange={setContent} userId={userId} />
               </div>
               <div className="mt-6 flex justify-end">
-                <Button type="button" variant="secondary" onClick={() => setTab("design")}>Weiter zum Design <ArrowRight className="size-4" /></Button>
+                <Button type="button" variant="secondary" onClick={() => setTab("design")}><L>{"Weiter zum Design"}</L> <ArrowRight className="size-4 rtl:-scale-x-100" /></Button>
               </div>
             </div>
           ) : (
@@ -251,36 +253,36 @@ export function Studio({ variant, userId, code, dynamicLocked = false, initialTy
           phone={phone}
           footer={
             <div className="mt-4 border-t border-edge pt-4">
-              {message && (
+              <L>{message && (
                 <p className={cn("mb-3 rounded-xl border px-3 py-2.5 text-sm font-semibold", message.tone === "error" ? "border-rose/30 bg-rose/10 text-rose" : "border-brand/40 bg-brand/10 text-brand")}>
                   {message.text}
                 </p>
-              )}
+              )}</L>
               {isPublic ? (
                 <div className="text-center">
-                  <p className="text-sm text-dim">Inhalt später ändern und Scans messen?</p>
-                  <ButtonLink href="/signup" size="lg" className="shine mt-3 w-full">Dynamisch speichern</ButtonLink>
+                  <p className="text-sm text-dim"><L>{"Inhalt später ändern und Scans messen?"}</L></p>
+                  <ButtonLink href="/signup" size="lg" className="shine mt-3 w-full"><L>{"Dynamisch speichern"}</L></ButtonLink>
                 </div>
               ) : dynamicBlocked ? (
                 <div className="text-center">
-                  <p className="text-sm text-dim">Alle dynamischen Codes deines Tarifs sind vergeben.</p>
-                  <ButtonLink href="/dashboard/billing" size="lg" className="mt-3 w-full">Tarif upgraden</ButtonLink>
+                  <p className="text-sm text-dim"><L>{"Alle dynamischen Codes deines Tarifs sind vergeben."}</L></p>
+                  <ButtonLink href="/dashboard/billing" size="lg" className="mt-3 w-full"><L>{"Tarif upgraden"}</L></ButtonLink>
                 </div>
               ) : (
                 <Button type="button" size="lg" className="shine w-full" onClick={save} disabled={pending}>
                   {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-                  {variant === "edit" ? "Änderungen speichern" : "Code speichern"}
+                  <L>{variant === "edit" ? "Änderungen speichern" : "Code speichern"}</L>
                 </Button>
               )}
               {mode === "dynamic" && (
                 <p className="mt-3 text-center text-xs leading-relaxed text-faint">
-                  Link im Code: <span className="font-mono text-dim">{data.replace(/^https?:\/\//, "")}</span>
-                  <br />Funktioniert für immer, auch ohne Abo.
+                  <L>{"Link im Code:"}</L> <span className="font-mono text-dim">{data.replace(/^https?:\/\//, "")}</span>
+                  <br /><L>{"Funktioniert für immer, auch ohne Abo."}</L>
                 </p>
               )}
               {variant === "edit" && code && (
                 <p className="mt-3 text-center text-xs">
-                  <Link href={`/dashboard/codes/${code.id}`} className="inline-flex items-center gap-1 font-semibold text-dim hover:text-brand"><BarChart3 className="size-3.5" /> Zur Statistik</Link>
+                  <Link href={`/dashboard/codes/${code.id}`} className="inline-flex items-center gap-1 font-semibold text-dim hover:text-brand"><BarChart3 className="size-3.5" /> <L>{"Zur Statistik"}</L></Link>
                 </p>
               )}
             </div>
@@ -296,12 +298,12 @@ function ModeCard({ active, onClick, title, text, icon, locked }: { active: bool
     <button
       type="button"
       onClick={onClick}
-      className={cn("card p-4 text-left transition duration-200", active ? "card-glow" : "hover:border-hi/25")}
+      className={cn("card p-4 text-start transition duration-200", active ? "card-glow" : "hover:border-hi/25")}
     >
       <span className={cn("flex items-center gap-2 font-display text-base", active && "text-brand")}>
-        {icon} {title} {locked && <Lock className="size-3.5 text-faint" />}
+        {icon} <L>{title}</L> {locked && <Lock className="size-3.5 text-faint" />}
       </span>
-      <span className="mt-1.5 block text-xs leading-relaxed text-dim">{text}</span>
+      <span className="mt-1.5 block text-xs leading-relaxed text-dim"><L>{text}</L></span>
     </button>
   );
 }

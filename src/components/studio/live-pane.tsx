@@ -1,5 +1,6 @@
 "use client";
 
+import { L } from "@/components/i18n/lang-provider";
 import { useEffect, useRef, useState } from "react";
 import { QrCode, Smartphone } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -37,11 +38,11 @@ export function LivePane({ phone, code, prefer }: { phone?: React.ReactNode; cod
           <div className="grid flex-1 grid-cols-2 gap-1 rounded-2xl border border-edge bg-surface p-1">
             {([["phone", "Handy-Seite", Smartphone], ["code", "QR-Code", QrCode]] as const).map(([v, label, Icon]) => (
               <button key={v} type="button" onClick={() => setView(v)} className={cn("inline-flex h-9 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition", view === v ? "bg-fg text-bg shadow-sm" : "text-dim hover:text-fg")}>
-                <Icon className="size-4" /> {label}
+                <Icon className="size-4" /> <L>{label}</L>
               </button>
             ))}
           </div>
-          <span className="hidden h-11 items-center gap-1.5 rounded-2xl border border-edge bg-surface px-3 lg:inline-flex text-[12px] font-semibold text-dim"><span className="size-2 animate-pulse rounded-full bg-lime shadow-[0_0_8px_#bdfb04]" /> Live</span>
+          <span className="hidden h-11 items-center gap-1.5 rounded-2xl border border-edge bg-surface px-3 lg:inline-flex text-[12px] font-semibold text-dim"><span className="size-2 animate-pulse rounded-full bg-lime shadow-[0_0_8px_#bdfb04]" /> <L>{"Live"}</L></span>
         </div>
       )}
       <div ref={box} className={cn("min-h-0 flex-1", showPhone ? "grid place-items-start justify-center" : "overflow-y-auto [scrollbar-width:none]")}>

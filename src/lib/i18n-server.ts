@@ -4,7 +4,7 @@ import { LANG_COOKIE, pick, type Lang } from "@/lib/i18n";
 
 export async function getLang(): Promise<Lang> {
   const v = (await cookies()).get(LANG_COOKIE)?.value;
-  return v === "en" ? "en" : "de";
+  return v === "en" || v === "ar" ? v : "de";
 }
 
 export async function getT() {

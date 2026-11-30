@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import { useRouter } from "next/navigation";
 import { LANG_COOKIE, pick, type Lang } from "@/lib/i18n";
+import { AR } from "@/lib/i18n-ar";
 
 const Ctx = createContext<Lang>("de");
 
@@ -13,14 +14,29 @@ export function LangProvider({ lang, children }: { lang: Lang; children: React.R
 export const useLang = () => useContext(Ctx);
 export const useT = () => pick(useContext(Ctx));
 
+/**
+ * App UI (studio, dashboard, admin) is written in German; Arabic comes from the
+ * dictionary in i18n-ar.ts, keyed by the German text. Unknown text stays German.
+ */
+const tr = (lang: Lang, s: string) => (lang === "ar" ? AR[s] ?? AR[s.trim()] ?? s : s);
+export function useL() {
+  const lang = useContext(Ctx);
+  return <T,>(s: T): T => (typeof s === "string" ? (tr(lang, s) as T) : s);
+}
+export function L({ children }: { children?: React.ReactNode }) {
+  const lang = useContext(Ctx);
+  return <>{typeof children === "string" ? tr(lang, children) : children}</>;
+}
+
 /** DE | EN switch. Stores the choice for a year and re-renders on the server. */
-function saveLang(l: Lang) {
+export function saveLang(l: Lang) {
   document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
   document.documentElement.setAttribute("lang", l);
 }
 
 export function LangSwitch({ className = "" }: { className?: string }) {
-  const lang = useLang();
+  const current = useLang();
+  const lang = current === "ar" ? "de" : current;
   const router = useRouter();
   const set = (l: Lang) => {
     if (l === lang) return;

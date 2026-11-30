@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
@@ -13,6 +14,7 @@ const OUT = 512;    // saved image size
 
 /** Profile photo with a round crop: drag to move, scroll/pinch or slider to zoom. */
 export function AvatarEditor({ userId, url, initial }: { userId: string; url: string | null; initial: string }) {
+  const l$ = useL();
   const [current, setCurrent] = useState(url);
   const [src, setSrc] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -116,7 +118,7 @@ export function AvatarEditor({ userId, url, initial }: { userId: string; url: st
 
   return (
     <div className="flex items-center gap-5">
-      <button type="button" onClick={() => input.current?.click()} className="group relative size-20 shrink-0 rounded-[22px]" aria-label="Profilbild ändern">
+      <button type="button" onClick={() => input.current?.click()} className="group relative size-20 shrink-0 rounded-[22px]" aria-label={l$("Profilbild ändern")}>
         <motion.span key={saved} initial={saved ? { scale: 0.85 } : false} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 16 }} className="block size-full overflow-hidden rounded-[22px]">
           {current
             ? // eslint-disable-next-line @next/next/no-img-element -- user photo from storage
@@ -124,17 +126,17 @@ export function AvatarEditor({ userId, url, initial }: { userId: string; url: st
             : <span className="grid size-full place-items-center bg-lime font-display text-3xl text-night">{initial}</span>}
         </motion.span>
         <span className="absolute inset-0 grid place-items-center rounded-[22px] bg-black/55 text-white opacity-0 transition group-hover:opacity-100"><Camera className="size-5" /></span>
-        <span className="absolute -bottom-1.5 -right-1.5 grid size-8 place-items-center rounded-full border-4 border-surface bg-fg text-bg transition group-hover:scale-110"><Camera className="size-3.5" /></span>
+        <span className="absolute -bottom-1.5 -end-1.5 grid size-8 place-items-center rounded-full border-4 border-surface bg-fg text-bg transition group-hover:scale-110"><Camera className="size-3.5" /></span>
       </button>
       <div className="flex flex-col items-start gap-1.5">
-        <button type="button" onClick={() => input.current?.click()} className="text-sm font-semibold underline-offset-4 hover:underline">{current ? "Neues Foto wählen" : "Foto hochladen"}</button>
+        <button type="button" onClick={() => input.current?.click()} className="text-sm font-semibold underline-offset-4 hover:underline"><L>{current ? "Neues Foto wählen" : "Foto hochladen"}</L></button>
         {current && (
           <button type="button" onClick={remove} disabled={!!busy} className="inline-flex items-center gap-1.5 text-[13px] text-dim hover:text-rose">
-            {busy === "remove" ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Entfernen
+            {busy === "remove" ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} <L>{"Entfernen"}</L>
           </button>
         )}
-        <span className="text-[12px] text-faint">JPG, PNG oder WebP, bis 15 MB</span>
-        {error && !src && <span className="text-[12.5px] text-rose">{error}</span>}
+        <span className="text-[12px] text-faint"><L>{"JPG, PNG oder WebP, bis 15 MB"}</L></span>
+        <L>{error && !src && <span className="text-[12.5px] text-rose">{error}</span>}</L>
       </div>
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
 
@@ -142,12 +144,12 @@ export function AvatarEditor({ userId, url, initial }: { userId: string; url: st
         <AnimatePresence>
           {src && (
             <motion.div className="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
-              <motion.div role="dialog" aria-label="Profilbild zuschneiden" onClick={(e) => e.stopPropagation()}
+              <motion.div role="dialog" aria-label={l$("Profilbild zuschneiden")} onClick={(e) => e.stopPropagation()}
                 initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.97 }} transition={{ type: "spring", stiffness: 300, damping: 26 }}
                 className="w-full max-w-[400px] rounded-[28px] border border-edge-strong bg-elevated p-6 shadow-lift">
                 <div className="flex items-center justify-between">
-                  <p className="text-lg font-bold">Foto zuschneiden</p>
-                  <button type="button" onClick={close} aria-label="Schließen" className="grid size-9 place-items-center rounded-xl text-dim hover:bg-hi/[0.07] hover:text-fg"><X className="size-4" /></button>
+                  <p className="text-lg font-bold"><L>{"Foto zuschneiden"}</L></p>
+                  <button type="button" onClick={close} aria-label={l$("Schließen")} className="grid size-9 place-items-center rounded-xl text-dim hover:bg-hi/[0.07] hover:text-fg"><X className="size-4" /></button>
                 </div>
                 <div className="mx-auto mt-5 select-none" style={{ width: VIEW, height: VIEW }}>
                   <div
@@ -157,7 +159,7 @@ export function AvatarEditor({ userId, url, initial }: { userId: string; url: st
                   >
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element -- local preview
-                      <img src={img.src} alt="" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-w-none"
+                      <img src={img.src} alt="" draggable={false} className="pointer-events-none absolute start-1/2 top-1/2 max-w-none"
                         style={{ width: img.naturalWidth * scale, height: img.naturalHeight * scale, transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))` }} />
                     ) : <span className="grid size-full place-items-center"><Loader2 className="size-6 animate-spin text-white/70" /></span>}
                     <motion.span aria-hidden initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.35 }}
@@ -166,16 +168,16 @@ export function AvatarEditor({ userId, url, initial }: { userId: string; url: st
                   </div>
                 </div>
                 <div className="mt-5 flex items-center gap-3">
-                  <button type="button" onClick={() => setZoomClamped(zoom - 0.25)} className="grid size-9 place-items-center rounded-xl border border-edge text-dim hover:text-fg" aria-label="Verkleinern"><Minus className="size-4" /></button>
-                  <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoomClamped(Number(e.target.value))} aria-label="Zoom" className="h-1.5 flex-1 cursor-pointer accent-lime" />
-                  <button type="button" onClick={() => setZoomClamped(zoom + 0.25)} className="grid size-9 place-items-center rounded-xl border border-edge text-dim hover:text-fg" aria-label="Vergrößern"><Plus className="size-4" /></button>
+                  <button type="button" onClick={() => setZoomClamped(zoom - 0.25)} className="grid size-9 place-items-center rounded-xl border border-edge text-dim hover:text-fg" aria-label={l$("Verkleinern")}><Minus className="size-4" /></button>
+                  <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoomClamped(Number(e.target.value))} aria-label={l$("Zoom")} className="h-1.5 flex-1 cursor-pointer accent-lime" />
+                  <button type="button" onClick={() => setZoomClamped(zoom + 0.25)} className="grid size-9 place-items-center rounded-xl border border-edge text-dim hover:text-fg" aria-label={l$("Vergrößern")}><Plus className="size-4" /></button>
                 </div>
-                <p className="mt-3 text-center text-[12.5px] text-faint">Ziehen zum Verschieben, scrollen oder zwei Finger zum Zoomen.</p>
-                {error && <p className="mt-3 rounded-xl bg-rose/10 px-3 py-2 text-[13px] text-rose">{error}</p>}
+                <p className="mt-3 text-center text-[12.5px] text-faint"><L>{"Ziehen zum Verschieben, scrollen oder zwei Finger zum Zoomen."}</L></p>
+                <L>{error && <p className="mt-3 rounded-xl bg-rose/10 px-3 py-2 text-[13px] text-rose">{error}</p>}</L>
                 <div className="mt-5 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={close} className="h-11 rounded-xl border border-edge text-sm font-semibold hover:bg-hi/[0.06]">Abbrechen</button>
+                  <button type="button" onClick={close} className="h-11 rounded-xl border border-edge text-sm font-semibold hover:bg-hi/[0.06]"><L>{"Abbrechen"}</L></button>
                   <button type="button" onClick={save} disabled={!img || !!busy} className={cn("btn-cta inline-flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:opacity-50")}>
-                    {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Übernehmen
+                    {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} <L>{"Übernehmen"}</L>
                   </button>
                 </div>
               </motion.div>

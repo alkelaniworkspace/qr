@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, Mail, QrCode, ScanLine } from "lucide-react";
@@ -22,20 +23,20 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="mt-6 animate-rise">
-      <Link href="/admin/users" className="inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg"><ArrowLeft className="size-4" /> Alle Nutzer</Link>
+      <Link href="/admin/users" className="inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg"><ArrowLeft className="size-4 rtl:-scale-x-100" /> <L>{"Alle Nutzer"}</L></Link>
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
           <div className="card relative overflow-hidden p-6">
-            <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-lime/10 blur-3xl" />
+            <div className="pointer-events-none absolute -end-20 -top-20 size-64 rounded-full bg-lime/10 blur-3xl" />
             <div className="relative flex flex-wrap items-center gap-4">
               <Avatar name={u.full_name} email={u.email} className="size-16 text-2xl" />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-display text-3xl leading-tight">
                   {u.full_name || u.email.split("@")[0]}
-                  {u.role === "admin" && <span className="rounded-lg bg-lime px-2 py-0.5 font-sans text-[12px] font-bold text-night">Admin</span>}
-                  {u.suspended_at && <span className="rounded-lg bg-rose px-2 py-0.5 font-sans text-[12px] font-bold text-white">Gesperrt</span>}
+                  {u.role === "admin" && <span className="rounded-lg bg-lime px-2 py-0.5 font-sans text-[12px] font-bold text-night"><L>{"Admin"}</L></span>}
+                  {u.suspended_at && <span className="rounded-lg bg-rose px-2 py-0.5 font-sans text-[12px] font-bold text-white"><L>{"Gesperrt"}</L></span>}
                 </p>
-                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-dim"><Mail className="size-3.5" /> {u.email} <ProviderBadge provider={u.provider} />{!u.email_confirmed && <span className="text-gold">nicht bestätigt</span>}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-dim"><Mail className="size-3.5" /> {u.email} <ProviderBadge provider={u.provider} />{!u.email_confirmed && <span className="text-gold"><L>{"nicht bestätigt"}</L></span>}</p>
               </div>
               <PlanBadge plan={u.effective_plan} gift={gift} until={u.plan_until} />
             </div>
@@ -57,14 +58,14 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             </div>
             {(gift || u.plan_note) && (
               <p className="relative mt-4 rounded-xl bg-gold/10 px-4 py-2.5 text-[13px]">
-                {gift && <>Geschenkter Tarif <b className="capitalize">{u.plan}</b>{u.plan_until ? ` bis ${dtf.format(new Date(u.plan_until))}` : ", unbegrenzt"}. </>}
-                {u.plan_note && <span className="text-dim">Notiz: {u.plan_note}</span>}
+                {gift && <><L>{"Geschenkter Tarif"}</L> <b className="capitalize">{u.plan}</b><L>{u.plan_until ? ` bis ${dtf.format(new Date(u.plan_until))}` : ", unbegrenzt"}</L>. </>}
+                {u.plan_note && <span className="text-dim"><L>{"Notiz:"}</L> {u.plan_note}</span>}
               </p>
             )}
           </div>
 
           <div>
-            <p className="mb-3 text-[15px] font-semibold">Codes von diesem Nutzer <span className="text-faint">· {all.length}</span></p>
+            <p className="mb-3 text-[15px] font-semibold"><L>{"Codes von diesem Nutzer"}</L> <span className="text-faint">· {all.length}</span></p>
             <CodeTable codes={all} showOwner={false} />
           </div>
         </div>

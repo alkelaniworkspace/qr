@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { requireAdmin, ACTION_LABEL, type AdminOverview, type AdminUser, type AuditRow } from "@/lib/admin";
@@ -31,7 +32,7 @@ export default async function AdminOverviewPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card p-5">
-          <p className="text-[13px] font-medium text-dim">Tarife</p>
+          <p className="text-[13px] font-medium text-dim"><L>{"Tarife"}</L></p>
           <div className="mt-4 space-y-3">
             {plans.map((p) => {
               const n = ov.plans?.[p] ?? 0;
@@ -44,17 +45,17 @@ export default async function AdminOverviewPage() {
             })}
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2 border-t border-edge pt-4 text-sm">
-            <span className="text-dim">Geschenkt</span><span className="text-right font-semibold">{ov.gifts ?? 0}</span>
-            <span className="text-dim">Gesperrt</span><span className="text-right font-semibold text-rose">{ov.suspended ?? 0}</span>
-            <span className="text-dim">Pausierte Codes</span><span className="text-right font-semibold">{ov.codes_paused ?? 0}</span>
-            <span className="text-dim">Im Papierkorb</span><span className="text-right font-semibold">{ov.codes_trash ?? 0}</span>
+            <span className="text-dim"><L>{"Geschenkt"}</L></span><span className="text-end font-semibold">{ov.gifts ?? 0}</span>
+            <span className="text-dim"><L>{"Gesperrt"}</L></span><span className="text-end font-semibold text-rose">{ov.suspended ?? 0}</span>
+            <span className="text-dim"><L>{"Pausierte Codes"}</L></span><span className="text-end font-semibold">{ov.codes_paused ?? 0}</span>
+            <span className="text-dim"><L>{"Im Papierkorb"}</L></span><span className="text-end font-semibold">{ov.codes_trash ?? 0}</span>
           </div>
         </div>
 
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <p className="text-[13px] font-medium text-dim">Neueste Nutzer</p>
-            <Link href="/admin/users" className="inline-flex items-center gap-1 text-[13px] font-semibold text-dim hover:text-fg">Alle <ArrowRight className="size-3.5" /></Link>
+            <p className="text-[13px] font-medium text-dim"><L>{"Neueste Nutzer"}</L></p>
+            <Link href="/admin/users" className="inline-flex items-center gap-1 text-[13px] font-semibold text-dim hover:text-fg"><L>{"Alle"}</L> <ArrowRight className="size-3.5 rtl:-scale-x-100" /></Link>
           </div>
           <div className="mt-3 divide-y divide-edge">
             {((users ?? []) as AdminUser[]).map((u) => (
@@ -66,27 +67,27 @@ export default async function AdminOverviewPage() {
                 </span>
                 <span className="hidden sm:block"><ProviderBadge provider={u.provider} /></span>
                 <PlanBadge plan={u.effective_plan} gift={u.plan_source === "gift" && u.effective_plan !== "free"} />
-                <span className="hidden w-28 text-right text-[12.5px] text-faint md:block">{ago(u.created_at)}</span>
+                <span className="hidden w-28 text-end text-[12.5px] text-faint md:block">{ago(u.created_at)}</span>
               </Link>
             ))}
-            {!users?.length && <p className="py-8 text-center text-sm text-dim">Noch keine Nutzer.</p>}
+            {!users?.length && <p className="py-8 text-center text-sm text-dim"><L>{"Noch keine Nutzer."}</L></p>}
           </div>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card p-5">
-          <p className="text-[13px] font-medium text-dim">Beliebteste Typen</p>
+          <p className="text-[13px] font-medium text-dim"><L>{"Beliebteste Typen"}</L></p>
           <div className="mt-4 space-y-2.5">
             {(ov.types ?? []).slice(0, 7).map((t) => (
-              <div key={t.type} className="flex items-center justify-between text-sm"><span>{CODE_TYPES[t.type as keyof typeof CODE_TYPES]?.label ?? t.type}</span><span className="font-semibold tabular-nums">{t.n}</span></div>
+              <div key={t.type} className="flex items-center justify-between text-sm"><span><L>{CODE_TYPES[t.type as keyof typeof CODE_TYPES]?.label ?? t.type}</L></span><span className="font-semibold tabular-nums">{t.n}</span></div>
             ))}
           </div>
         </div>
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <p className="text-[13px] font-medium text-dim">Letzte Aktionen</p>
-            <Link href="/admin/log" className="inline-flex items-center gap-1 text-[13px] font-semibold text-dim hover:text-fg">Protokoll <ArrowRight className="size-3.5" /></Link>
+            <p className="text-[13px] font-medium text-dim"><L>{"Letzte Aktionen"}</L></p>
+            <Link href="/admin/log" className="inline-flex items-center gap-1 text-[13px] font-semibold text-dim hover:text-fg"><L>{"Protokoll"}</L> <ArrowRight className="size-3.5 rtl:-scale-x-100" /></Link>
           </div>
           <div className="mt-3 space-y-2">
             {((log ?? []) as AuditRow[]).map((a) => (
@@ -96,7 +97,7 @@ export default async function AdminOverviewPage() {
                 <span className="text-[12px] text-faint">{ago(a.created_at)}</span>
               </div>
             ))}
-            {!log?.length && <p className="py-6 text-center text-sm text-dim">Noch keine Aktionen.</p>}
+            {!log?.length && <p className="py-6 text-center text-sm text-dim"><L>{"Noch keine Aktionen."}</L></p>}
           </div>
         </div>
       </div>

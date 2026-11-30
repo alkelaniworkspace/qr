@@ -1,3 +1,4 @@
+import { L } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,11 +39,11 @@ export default async function CodePage({ params, searchParams }: { params: Promi
 
   return (
     <div className="animate-rise">
-      <Link href="/dashboard/codes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg"><ArrowLeft className="size-4" /> Alle Codes</Link>
+      <Link href="/dashboard/codes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-dim hover:text-fg"><ArrowLeft className="size-4 rtl:-scale-x-100" /> <L>{"Alle Codes"}</L></Link>
 
       {created && (
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-brand/40 bg-brand/10 px-4 py-3 text-sm font-semibold text-brand">
-          <CheckCircle2 className="size-5 shrink-0" /> Dein Code ist fertig. Lade ihn herunter und teste ihn mit dem Handy.
+          <CheckCircle2 className="size-5 shrink-0" /> <L>{"Dein Code ist fertig. Lade ihn herunter und teste ihn mit dem Handy."}</L>
         </div>
       )}
 
@@ -57,9 +58,9 @@ export default async function CodePage({ params, searchParams }: { params: Promi
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn("badge", code.deleted_at || code.locked_at ? "bg-rose text-white" : code.status === "paused" ? "bg-gold text-night" : dynamic ? "bg-brand text-on-brand" : "bg-lime text-night")}>
-              {code.deleted_at ? "Im Papierkorb" : code.locked_at ? "Gesperrt" : code.status === "paused" ? "Pausiert" : dynamic ? "Dynamisch" : "Statisch"}
+              <L>{code.deleted_at ? "Im Papierkorb" : code.locked_at ? "Gesperrt" : code.status === "paused" ? "Pausiert" : dynamic ? "Dynamisch" : "Statisch"}</L>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-dim"><TypeIcon name={def.icon} className="size-3.5" /> {def.label}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-dim"><TypeIcon name={def.icon} className="size-3.5" /> <L>{def.label}</L></span>
           </div>
           <h1 className="mt-3 font-display text-5xl leading-[0.95]">{code.name}</h1>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -70,10 +71,10 @@ export default async function CodePage({ params, searchParams }: { params: Promi
             )}
             {dynamic && def.hostedPage && (
               <a href={`${env.appUrl}/p/${code.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-edge bg-surface px-3.5 py-2 font-semibold transition hover:border-brand/50">
-                Seite ansehen <ExternalLink className="size-3.5" />
+                <L>{"Seite ansehen"}</L> <ExternalLink className="size-3.5" />
               </a>
             )}
-            <ButtonLink href={`/dashboard/codes/${code.id}/edit`} variant="secondary" size="sm"><Pencil className="size-3.5" /> Bearbeiten</ButtonLink>
+            <ButtonLink href={`/dashboard/codes/${code.id}/edit`} variant="secondary" size="sm"><Pencil className="size-3.5" /> <L>{"Bearbeiten"}</L></ButtonLink>
           </div>
 
           {stats ? (
@@ -85,7 +86,7 @@ export default async function CodePage({ params, searchParams }: { params: Promi
             </div>
           ) : (
             <p className="card mt-6 p-5 text-sm text-dim">
-              Statische Codes enthalten den Inhalt direkt und laufen nicht über unsere Server. Darum gibt es dafür keine Statistik.
+              <L>{"Statische Codes enthalten den Inhalt direkt und laufen nicht über unsere Server. Darum gibt es dafür keine Statistik."}</L>
             </p>
           )}
         </div>
@@ -100,7 +101,7 @@ export default async function CodePage({ params, searchParams }: { params: Promi
         <>
           <Panel title="Scans der letzten 30 Tage" className="mt-6">
             {stats.total === 0 ? (
-              <p className="py-10 text-center text-sm text-dim">Noch keine Scans. Scanne den Code einmal mit dem Handy zum Testen.</p>
+              <p className="py-10 text-center text-sm text-dim"><L>{"Noch keine Scans. Scanne den Code einmal mit dem Handy zum Testen."}</L></p>
             ) : (
               <ScanSeries series={stats.series} />
             )}
@@ -111,7 +112,7 @@ export default async function CodePage({ params, searchParams }: { params: Promi
             <Panel title="Betriebssystem"><Breakdown items={stats.os} total={stats.total} /></Panel>
             <Panel title="Städte"><Breakdown items={stats.cities} total={stats.total} /></Panel>
           </div>
-          <p className="mt-4 text-xs text-faint">Datenschutzfreundlich: keine Cookies, keine gespeicherten IP-Adressen.</p>
+          <p className="mt-4 text-xs text-faint"><L>{"Datenschutzfreundlich: keine Cookies, keine gespeicherten IP-Adressen."}</L></p>
         </>
       )}
     </div>
@@ -121,7 +122,7 @@ export default async function CodePage({ params, searchParams }: { params: Promi
 function Kpi({ label, children, small, color }: { label: string; children: React.ReactNode; small?: boolean; color?: string }) {
   return (
     <div className="card p-5">
-      <p className="text-sm font-semibold text-dim">{label}</p>
+      <p className="text-sm font-semibold text-dim"><L>{label}</L></p>
       <p className={cn("mt-2 font-display leading-none", small ? "text-lg" : "text-4xl", color)}>{children}</p>
     </div>
   );
@@ -130,7 +131,7 @@ function Kpi({ label, children, small, color }: { label: string; children: React
 function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("card p-6", className)}>
-      <h2 className="mb-5 font-display text-lg">{title}</h2>
+      <h2 className="mb-5 font-display text-lg"><L>{title}</L></h2>
       {children}
     </section>
   );

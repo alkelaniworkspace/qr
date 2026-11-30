@@ -1,5 +1,6 @@
 "use client";
 
+import { L, useL } from "@/components/i18n/lang-provider";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -142,9 +143,9 @@ function RemoteWizard({ slug }: { slug: string }) {
     return (
       <div className="card mx-auto mt-16 max-w-lg p-8 text-center">
         <Lock className="mx-auto size-8 text-brand" />
-        <p className="mt-4 font-display text-2xl">Kein Zugriff</p>
-        <p className="mt-2 text-dim">{state.error} Öffne den vollständigen Link, den du beim Erstellen bekommen hast.</p>
-        <Link href="/studio" className="mt-6 inline-block font-semibold text-brand hover:underline">Neuen Code erstellen</Link>
+        <p className="mt-4 font-display text-2xl"><L>{"Kein Zugriff"}</L></p>
+        <p className="mt-2 text-dim">{state.error} <L>{"Öffne den vollständigen Link, den du beim Erstellen bekommen hast."}</L></p>
+        <Link href="/studio" className="mt-6 inline-block font-semibold text-brand hover:underline"><L>{"Neuen Code erstellen"}</L></Link>
       </div>
     );
   }
@@ -152,6 +153,7 @@ function RemoteWizard({ slug }: { slug: string }) {
 }
 
 function WizardEditor({ init }: { init: Init }) {
+  const l$ = useL();
   const [step, setStep] = useState<Step>(init.step);
   const [reached, setReached] = useState<Step>(init.reached);
   const [id] = useState(init.id);
@@ -350,7 +352,7 @@ function WizardEditor({ init }: { init: Init }) {
   useEffect(() => () => publishNav?.(null), [publishNav]);
 
   const codeEl = svg ? <Preview svg={svg} data={data} style={style} name={name || def.label} /> : (
-    <div className="card grid aspect-square place-items-center p-8 text-center text-sm text-dim">Zu viel Inhalt für einen QR-Code.</div>
+    <div className="card grid aspect-square place-items-center p-8 text-center text-sm text-dim"><L>{"Zu viel Inhalt für einen QR-Code."}</L></div>
   );
   const paneEl = <LivePane phone={phone} code={codeEl} prefer={step === 3 ? "code" : "phone"} />;
 
@@ -369,7 +371,7 @@ function WizardEditor({ init }: { init: Init }) {
                 disabled={!canOpen(s.id as Step)}
                 onClick={() => stepClick(s.id as Step)}
                 className={cn(
-                  "flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition",
+                  "flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start transition",
                   active ? "border-brand bg-brand/15 shadow-[0_0_24px_-8px_rgb(var(--glow)/0.9)]" : done ? "border-edge bg-surface hover:border-hi/25" : "border-transparent opacity-50",
                 )}
               >
@@ -377,8 +379,8 @@ function WizardEditor({ init }: { init: Init }) {
                   {done && !active ? <Check className="size-4" /> : <Icon className="size-4" />}
                 </span>
                 <span className={cn("min-w-0", !active && "hidden sm:block")}>
-                  <span className="block text-[10px] font-bold text-faint">Schritt {s.id}</span>
-                  <span className={cn("block truncate text-sm font-bold", active ? "text-fg" : "text-dim")}>{s.label}</span>
+                  <span className="block text-[10px] font-bold text-faint"><L>{"Schritt"}</L> {s.id}</span>
+                  <span className={cn("block truncate text-sm font-bold", active ? "text-fg" : "text-dim")}><L>{s.label}</L></span>
                 </span>
               </button>
               {i < STEPS.length - 1 && <span className={cn("hidden h-px w-6 shrink-0 sm:block", s.id < reached ? "bg-brand/60" : "bg-edge")} />}
@@ -391,13 +393,13 @@ function WizardEditor({ init }: { init: Init }) {
       {step === 1 && (
         <div className="animate-rise">
           <h1 className="font-display text-4xl leading-[0.95] sm:text-6xl">
-            Was soll dein Code <span className="text-brand glow-text">können?</span>
+            <L>{"Was soll dein Code"}</L> <span className="text-brand glow-text"><L>{"können?"}</L></span>
           </h1>
-          <p className="mt-3 max-w-2xl text-dim">Wähle einen Typ. Du kommst automatisch zum nächsten Schritt. Kein Konto nötig.</p>
+          <p className="mt-3 max-w-2xl text-dim"><L>{"Wähle einen Typ. Du kommst automatisch zum nächsten Schritt. Kein Konto nötig."}</L></p>
           {live && (
             <p className="mt-5 flex max-w-3xl gap-2.5 rounded-2xl border border-mint/30 bg-mint/10 px-4 py-3 text-sm text-fg">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-mint" />
-              <span>Du kannst den Typ wechseln, zum Beispiel von Website zu Speisekarte. Dein gedruckter Code bleibt exakt gleich und zeigt nach dem Veröffentlichen den neuen Inhalt.</span>
+              <span><L>{"Du kannst den Typ wechseln, zum Beispiel von Website zu Speisekarte. Dein gedruckter Code bleibt exakt gleich und zeigt nach dem Veröffentlichen den neuen Inhalt."}</L></span>
             </p>
           )}
           <StarterGallery onPick={applyStarter} />
@@ -405,8 +407,8 @@ function WizardEditor({ init }: { init: Init }) {
           {GROUPS.map((group, gi) => (
             <section key={group.id} className="mt-10">
               <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 className="font-display text-xl">{group.title}</h2>
-                <span className="text-sm text-faint">{group.hint}</span>
+                <h2 className="font-display text-xl"><L>{group.title}</L></h2>
+                <span className="text-sm text-faint"><L>{group.hint}</L></span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {TYPE_ORDER.filter((t) => CODE_TYPES[t].group === group.id).map((t, i) => {
@@ -417,20 +419,20 @@ function WizardEditor({ init }: { init: Init }) {
                       type="button"
                       onClick={() => pickType(t)}
                       style={{ animationDelay: `${(gi * 4 + i) * 35}ms` }}
-                      className={cn("card group flex items-center gap-4 p-4 text-left transition duration-200 animate-rise hover:-translate-y-1 hover:border-brand/50", t === type && reached > 1 && "border-brand/60")}
+                      className={cn("card group flex items-center gap-4 p-4 text-start transition duration-200 animate-rise hover:-translate-y-1 hover:border-brand/50", t === type && reached > 1 && "border-brand/60")}
                     >
                       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-elevated text-brand transition group-hover:bg-brand group-hover:text-on-brand group-hover:shadow-[0_0_24px_-4px_rgb(var(--glow)/0.7)]">
                         <TypeIcon name={d.icon} className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 font-bold">
-                          {d.label}
-                          {t === "review" && <span className="badge bg-lime text-night">Neu</span>}
-                          {t === "site" && <span className="badge bg-hi/10 text-fg">Mini-Website</span>}
+                          <L>{d.label}</L>
+                          {t === "review" && <span className="badge bg-lime text-night"><L>{"Neu"}</L></span>}
+                          {t === "site" && <span className="badge bg-hi/10 text-fg"><L>{"Mini-Website"}</L></span>}
                         </span>
-                        <span className="mt-0.5 block text-sm leading-snug text-dim">{d.description}</span>
+                        <span className="mt-0.5 block text-sm leading-snug text-dim"><L>{d.description}</L></span>
                       </span>
-                      <ArrowRight className="size-4 shrink-0 -translate-x-1 text-brand opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+                      <ArrowRight className="size-4 shrink-0 -translate-x-1 text-brand opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 rtl:-scale-x-100" />
                     </button>
                   );
                 })}
@@ -445,7 +447,7 @@ function WizardEditor({ init }: { init: Init }) {
         <div className="grid gap-8 pb-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-10">
           <div className="min-w-0 animate-rise" key={step}>
             <div className="flex items-start gap-4">
-              <button type="button" onClick={() => go(1)} title="Typ ändern" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand text-on-brand shadow-[0_0_32px_-6px_rgb(var(--glow)/0.7)] transition hover:scale-105">
+              <button type="button" onClick={() => go(1)} title={l$("Typ ändern")} className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand text-on-brand shadow-[0_0_32px_-6px_rgb(var(--glow)/0.7)] transition hover:scale-105">
                 <TypeIcon name={def.icon} className="size-6" />
               </button>
               <div className="min-w-0 flex-1">
@@ -453,14 +455,14 @@ function WizardEditor({ init }: { init: Init }) {
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={`${def.label} benennen`}
+                    placeholder={l$("Name") === "Name" ? `${def.label} benennen` : `${l$("Name")}: ${l$(def.label)}`}
                     className="w-full bg-transparent font-display text-3xl leading-none text-fg outline-none placeholder:text-faint sm:text-5xl"
                     maxLength={120}
                   />
                   <PenLine className="size-5 shrink-0 text-faint transition group-hover:text-brand" />
                 </label>
                 <p className="mt-2 text-sm text-dim">
-                  {def.description} · <button type="button" onClick={() => go(1)} className="font-semibold text-brand hover:underline">Typ ändern</button>
+                  <L>{def.description}</L> · <button type="button" onClick={() => go(1)} className="font-semibold text-brand hover:underline"><L>{"Typ ändern"}</L></button>
                 </p>
               </div>
             </div>
@@ -472,16 +474,16 @@ function WizardEditor({ init }: { init: Init }) {
                   <ContentForm type={def.id} fields={def.fields} value={content} errors={errors} onChange={setContent} />
                 </div>
                 {Object.keys(errors).length > 0 && (
-                  <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-rose"><TriangleAlert className="size-4" /> Bitte die markierten Felder prüfen.</p>
+                  <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-rose"><TriangleAlert className="size-4" /> <L>{"Bitte die markierten Felder prüfen."}</L></p>
                 )}
                 {tooLong && (
                   <p className="mt-4 flex gap-2 rounded-2xl border border-rose/30 bg-rose/10 px-4 py-3 text-sm text-rose">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" /> Zu viel Inhalt für einen Code. Kürze Texte oder entferne Einträge.
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" /> <L>{"Zu viel Inhalt für einen Code. Kürze Texte oder entferne Einträge."}</L>
                   </p>
                 )}
                 {!tooLong && data.length > DENSE_AT && (
                   <p className="mt-4 flex gap-2 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" /> Viel Inhalt macht den Code dicht. Drucke ihn mindestens 4 cm groß.
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" /> <L>{"Viel Inhalt macht den Code dicht. Drucke ihn mindestens 4 cm groß."}</L>
                   </p>
                 )}
               </div>
@@ -517,17 +519,17 @@ function WizardEditor({ init }: { init: Init }) {
           {publishing ? (
             <>
               <Loader2 className="mx-auto size-8 animate-spin text-brand" />
-              <p className="mt-4 font-display text-2xl">Code wird aktiviert</p>
-              <p className="mt-2 text-dim">Einen Moment. Danach gehört dieser Link für immer dir.</p>
+              <p className="mt-4 font-display text-2xl"><L>{"Code wird aktiviert"}</L></p>
+              <p className="mt-2 text-dim"><L>{"Einen Moment. Danach gehört dieser Link für immer dir."}</L></p>
             </>
           ) : (
             <>
               <TriangleAlert className="mx-auto size-8 text-rose" />
-              <p className="mt-4 font-display text-2xl">Nicht aktiviert</p>
-              <p className="mt-2 text-dim">{publishError ?? "Bitte erneut versuchen."}</p>
+              <p className="mt-4 font-display text-2xl"><L>{"Nicht aktiviert"}</L></p>
+              <p className="mt-2 text-dim"><L>{publishError ?? "Bitte erneut versuchen."}</L></p>
               <div className="mt-6 flex justify-center gap-2">
-                <Button type="button" onClick={() => void publish()}><RefreshCw className="size-4" /> Erneut versuchen</Button>
-                {def.modes.includes("static") && <Button type="button" variant="ghost" onClick={() => { setMode("static"); }}>Statisch weiter</Button>}
+                <Button type="button" onClick={() => void publish()}><RefreshCw className="size-4" /> <L>{"Erneut versuchen"}</L></Button>
+                {def.modes.includes("static") && <Button type="button" variant="ghost" onClick={() => { setMode("static"); }}><L>{"Statisch weiter"}</L></Button>}
               </div>
             </>
           )}
@@ -539,19 +541,19 @@ function WizardEditor({ init }: { init: Init }) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="font-display text-4xl leading-[0.95] sm:text-5xl">
-                Fertig zum <span className="text-brand glow-text">Drucken</span>
+                <L>{"Fertig zum"}</L> <span className="text-brand glow-text"><L>{"Drucken"}</L></span>
               </h1>
-              <p className="mt-2 max-w-2xl text-dim">Wähle Format und Vorlage: A6 bis A0, Sticker, Visitenkarte oder eigene Maße. Oder lade nur den Code herunter.</p>
+              <p className="mt-2 max-w-2xl text-dim"><L>{"Wähle Format und Vorlage: A6 bis A0, Sticker, Visitenkarte oder eigene Maße. Oder lade nur den Code herunter."}</L></p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="ghost" onClick={() => go(3)}><ArrowLeft className="size-4" /> Design</Button>
+              <Button type="button" variant="ghost" onClick={() => go(3)}><ArrowLeft className="size-4 rtl:-scale-x-100" /> <L>{"Design"}</L></Button>
               {mode === "dynamic" ? (
                 <Button type="button" variant={dirty ? "primary" : "secondary"} onClick={save} disabled={publishing || !dirty}>
                   {publishing ? <Loader2 className="size-4 animate-spin" /> : dirty ? <RefreshCw className="size-4" /> : <Check className="size-4" />}
-                  {dirty ? "Änderungen veröffentlichen" : "Live"}
+                  <L>{dirty ? "Änderungen veröffentlichen" : "Live"}</L>
                 </Button>
               ) : (
-                <Button type="button" variant="secondary" onClick={save}><Save className="size-4" /> {saved === "ok" ? "Gespeichert" : "Speichern"}</Button>
+                <Button type="button" variant="secondary" onClick={save}><Save className="size-4" /> <L>{saved === "ok" ? "Gespeichert" : "Speichern"}</L></Button>
               )}
             </div>
           </div>
@@ -561,19 +563,19 @@ function WizardEditor({ init }: { init: Init }) {
           {publishError && mode === "dynamic" && token && <p className="mt-4 rounded-xl border border-rose/30 bg-rose/10 px-4 py-2.5 text-sm font-semibold text-rose">{publishError}</p>}
           {saved !== "idle" && (
             <p className={cn("mt-4 rounded-xl border px-4 py-2.5 text-sm font-semibold", saved === "ok" ? "border-mint/30 bg-mint/10 text-mint" : "border-rose/30 bg-rose/10 text-rose")}>
-              {saveMsg} {saved === "ok" && <Link href="/codes" className="underline">Meine Codes öffnen</Link>}
+              {saveMsg} {saved === "ok" && <Link href="/codes" className="underline"><L>{"Meine Codes öffnen"}</L></Link>}
             </p>
           )}
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="min-w-0">
-              <div role="tablist" aria-label="Ausgabe" className="mb-5 grid w-full grid-cols-3 rounded-2xl border border-edge bg-hi/5 p-1 text-sm font-semibold sm:inline-grid sm:w-auto sm:rounded-full">
+              <div role="tablist" aria-label={l$("Ausgabe")} className="mb-5 grid w-full grid-cols-3 rounded-2xl border border-edge bg-hi/5 p-1 text-sm font-semibold sm:inline-grid sm:w-auto sm:rounded-full">
                 {([["print", "Poster & Druck", "Poster", Printer], ["sticker", "Sticker", "Sticker", StickerIcon], ["motion", "Animation & Video", "Video", Clapperboard]] as const).map(([k, label, short, Icon]) => (
                   <button key={k} type="button" role="tab" aria-selected={output === k} onClick={() => setOutput(k)} className={cn("inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 transition sm:rounded-full sm:px-4 sm:py-2", output === k ? "bg-brand text-on-brand shadow-sm" : "text-dim hover:text-fg")}>
                     <Icon className="size-4 shrink-0" />
                     <span className="sm:hidden">{short}</span>
-                    <span className="hidden sm:inline">{label}</span>
-                    {k === "motion" && <span className="badge ml-0.5 hidden bg-lime text-night md:inline-flex">Neu</span>}
+                    <span className="hidden sm:inline"><L>{label}</L></span>
+                    {k === "motion" && <span className="badge ms-0.5 hidden bg-lime text-night md:inline-flex"><L>{"Neu"}</L></span>}
                   </button>
                 ))}
               </div>
@@ -585,11 +587,11 @@ function WizardEditor({ init }: { init: Init }) {
               <Preview svg={svg} data={data} style={style} name={name || def.label} />
               {(isPageLink || live) && (
                 <div className="card p-4">
-                  <p className="text-xs font-bold text-faint">{live ? "Link im Code" : "Link der Handy-Seite"}</p>
+                  <p className="text-xs font-bold text-faint"><L>{live ? "Link im Code" : "Link der Handy-Seite"}</L></p>
                   {live && <p className="mt-2 break-all font-mono text-sm text-fg">{data.replace(/^https?:\/\//, "")}</p>}
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <a href={data} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-edge text-xs font-bold text-dim hover:border-hi/25 hover:text-fg"><ExternalLink className="size-4" /> Öffnen</a>
-                    <button type="button" onClick={() => copy(data, "page")} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-edge text-xs font-bold text-dim hover:border-hi/25 hover:text-fg">{copied === "page" ? <Check className="size-4 text-mint" /> : <Copy className="size-4" />} Kopieren</button>
+                    <a href={data} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-edge text-xs font-bold text-dim hover:border-hi/25 hover:text-fg"><ExternalLink className="size-4" /> <L>{"Öffnen"}</L></a>
+                    <button type="button" onClick={() => copy(data, "page")} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-edge text-xs font-bold text-dim hover:border-hi/25 hover:text-fg">{copied === "page" ? <Check className="size-4 text-mint" /> : <Copy className="size-4" />} <L>{"Kopieren"}</L></button>
                   </div>
                 </div>
               )}
@@ -607,8 +609,8 @@ function ModeSwitch({ mode, onChange, locked, dynamicOnly }: { mode: Mode; onCha
       <p className="mb-5 flex gap-2.5 rounded-2xl border border-edge bg-hi/5 px-4 py-3 text-sm text-fg">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-mint" />
         <span>
-          <b>Immer dynamisch.</b> Stimmen werden sicher gespeichert, die Ergebnisse siehst du live. Fragen und Antworten kannst du jederzeit ändern.
-          {!supabaseConfigured && <span className="mt-1 block text-rose">Abstimmungen sind verfügbar, sobald die Datenbank verbunden ist.</span>}
+          <b><L>{"Immer dynamisch."}</L></b> <L>{"Stimmen werden sicher gespeichert, die Ergebnisse siehst du live. Fragen und Antworten kannst du jederzeit ändern."}</L>
+          {!supabaseConfigured && <span className="mt-1 block text-rose"><L>{"Abstimmungen sind verfügbar, sobald die Datenbank verbunden ist."}</L></span>}
         </span>
       </p>
     );
@@ -617,7 +619,7 @@ function ModeSwitch({ mode, onChange, locked, dynamicOnly }: { mode: Mode; onCha
     return (
       <p className="mb-5 flex gap-2.5 rounded-2xl border border-mint/30 bg-mint/10 px-4 py-3 text-sm text-fg">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-mint" />
-        <span><b>Dynamischer Code.</b> Was du hier änderst, erscheint nach dem Veröffentlichen sofort hinter deinem gedruckten Code. Der Code selbst ändert sich nie.</span>
+        <span><b><L>{"Dynamischer Code."}</L></b> <L>{"Was du hier änderst, erscheint nach dem Veröffentlichen sofort hinter deinem gedruckten Code. Der Code selbst ändert sich nie."}</L></span>
       </p>
     );
   }
@@ -633,13 +635,13 @@ function ModeSwitch({ mode, onChange, locked, dynamicOnly }: { mode: Mode; onCha
           type="button"
           disabled={o.disabled}
           onClick={() => onChange(o.id)}
-          className={cn("card p-4 text-left transition disabled:opacity-40", mode === o.id ? "card-glow" : "hover:border-hi/25")}
+          className={cn("card p-4 text-start transition disabled:opacity-40", mode === o.id ? "card-glow" : "hover:border-hi/25")}
         >
           <span className="flex items-center gap-2 font-display text-base">
-            <o.icon className={cn("size-4", mode === o.id ? "text-brand" : "text-faint")} /> {o.title}
-            <span className={cn("badge", o.id === "dynamic" ? "bg-brand text-on-brand" : "bg-hi/10 text-dim")}>{o.badge}</span>
+            <o.icon className={cn("size-4", mode === o.id ? "text-brand" : "text-faint")} /> <L>{o.title}</L>
+            <span className={cn("badge", o.id === "dynamic" ? "bg-brand text-on-brand" : "bg-hi/10 text-dim")}><L>{o.badge}</L></span>
           </span>
-          <span className="mt-1.5 block text-xs leading-relaxed text-dim">{o.text}</span>
+          <span className="mt-1.5 block text-xs leading-relaxed text-dim"><L>{o.text}</L></span>
         </button>
       ))}
     </div>
@@ -651,11 +653,11 @@ function EditLinkCard({ slug, token, copied, onCopy, dirty }: { slug: string; to
     <div className="mt-5 grid gap-4 rounded-2xl border border-gold/35 bg-gold/[0.07] p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
       <span className="grid size-11 place-items-center rounded-xl bg-gold text-night"><KeyRound className="size-5" /></span>
       <div className="min-w-0">
-        <p className="font-bold">Dein privater Bearbeitungs-Link {dirty && <span className="badge ml-1 bg-gold text-night">Ungespeichert</span>}</p>
-        <p className="mt-0.5 text-xs text-dim">Wer diesen Link hat, kann den Inhalt ändern. Speichere ihn gut, zum Beispiel per E-Mail an dich selbst. Der Code ist in „Meine Codes“ in diesem Browser gemerkt.</p>
+        <p className="font-bold"><L>{"Dein privater Bearbeitungs-Link"}</L> {dirty && <span className="badge ms-1 bg-gold text-night"><L>{"Ungespeichert"}</L></span>}</p>
+        <p className="mt-0.5 text-xs text-dim"><L>{"Wer diesen Link hat, kann den Inhalt ändern. Speichere ihn gut, zum Beispiel per E-Mail an dich selbst. Der Code ist in „Meine Codes“ in diesem Browser gemerkt."}</L></p>
         <p className="mt-1.5 truncate font-mono text-xs text-faint">{editLink(slug, token).replace(/#k=.*/, "#k=••••••••")}</p>
       </div>
-      <Button type="button" variant="secondary" onClick={onCopy}>{copied ? <Check className="size-4 text-mint" /> : <Copy className="size-4" />} Link kopieren</Button>
+      <Button type="button" variant="secondary" onClick={onCopy}>{copied ? <Check className="size-4 text-mint" /> : <Copy className="size-4" />} <L>{"Link kopieren"}</L></Button>
     </div>
   );
 }
