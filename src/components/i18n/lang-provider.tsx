@@ -54,3 +54,10 @@ export function LangSwitch({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+/** Locale for dates and numbers in the app UI (Arabic months, Latin digits). */
+export const appLocale = (lang: Lang) => (lang === "ar" ? "ar-u-nu-latn" : "de-DE");
+export function AppDate({ value, opts }: { value: string | number | Date; opts: Intl.DateTimeFormatOptions }) {
+  const lang = useContext(Ctx);
+  return <>{new Intl.DateTimeFormat(appLocale(lang), opts).format(new Date(value))}</>;
+}

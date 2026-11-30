@@ -45,7 +45,7 @@ export function Bars({ values, label }: { values: number[]; label: string }) {
           return (
             <div key={i} className="group relative flex h-full flex-1 items-end">
               <div className={cn("w-full rounded-t-[4px] transition-all duration-500", i === days - 1 ? "bg-lime" : "bg-hi/[0.14] group-hover:bg-hi/30")} style={{ height: `${Math.max(3, (v / max) * 100)}%` }} />
-              <span className="pointer-events-none absolute -top-8 start-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-[11px] font-semibold text-bg opacity-0 transition group-hover:opacity-100">{dfShort.format(d)} · {v}</span>
+              <span className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-[11px] font-semibold text-bg opacity-0 transition group-hover:opacity-100">{dfShort.format(d)} · {v}</span>
             </div>
           );
         })}

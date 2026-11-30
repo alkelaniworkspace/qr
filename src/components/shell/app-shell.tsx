@@ -53,7 +53,7 @@ export function AppShell({ user, plan, localCodes = 0, admin = false, suspended 
 
         <aside className={cn(
           "fixed inset-y-0 start-0 z-50 flex w-[288px] flex-col border-e border-edge bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] backdrop-blur-2xl transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
-          open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
+          open ? "translate-x-0" : "max-lg:-translate-x-full max-lg:rtl:translate-x-full",
         )}>
           <div className="flex h-16 shrink-0 items-center justify-between px-5">
             <span className="flex items-center gap-2">
@@ -310,7 +310,7 @@ function SidebarFooter({ user, plan, localCodes }: { user: ShellUser | null; pla
             <div className="mt-1 space-y-0.5">
               <button type="button" onClick={toggleTheme} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-dim hover:bg-hi/5 hover:text-fg">
                 {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />} <L>{theme === "dark" ? "Helles Design" : "Dunkles Design"}</L>
-                <span className={cn("ms-auto h-5 w-9 rounded-full p-0.5 transition", theme === "light" ? "bg-cta" : "bg-hi/15")}><span className={cn("block size-4 rounded-full bg-white transition", theme === "light" && "translate-x-4")} /></span>
+                <span className={cn("ms-auto h-5 w-9 rounded-full p-0.5 transition", theme === "light" ? "bg-cta" : "bg-hi/15")}><span className={cn("block size-4 rounded-full bg-white transition", theme === "light" && "translate-x-4 rtl:-translate-x-4")} /></span>
               </button>
               {user && <Link href="/dashboard" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-dim hover:bg-hi/5 hover:text-fg"><Bell className="size-4" /> <L>{"Übersicht & Statistik"}</L></Link>}
               {user && <Link href="/dashboard/billing" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-dim hover:bg-hi/5 hover:text-fg"><CreditCard className="size-4" /> <L>{"Tarif & Rechnungen"}</L></Link>}

@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/i18n-server";
 import { L } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -31,8 +32,9 @@ export default async function TodayPage() {
   const codes = (recent ?? []) as QrCodeRow[];
   const trend = s.scans_prev_7d ? Math.round(((s.scans_7d - s.scans_prev_7d) / s.scans_prev_7d) * 100) : null;
   const name = (profile?.full_name || user!.email.split("@")[0]).split(" ")[0];
-  const weekday = new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "Europe/Berlin" }).format(new Date());
-  const date = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date());
+  const loc = (await getLang()) === "ar" ? "ar-u-nu-latn" : "de-DE";
+  const weekday = new Intl.DateTimeFormat(loc, { weekday: "long", timeZone: "Europe/Berlin" }).format(new Date());
+  const date = new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date());
   const pct = isFinite(quota.limit) ? Math.min(100, Math.round((quota.used / quota.limit) * 100)) : 0;
 
   return (

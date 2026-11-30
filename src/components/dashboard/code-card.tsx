@@ -1,4 +1,4 @@
-import { L } from "@/components/i18n/lang-provider";
+import { AppDate, L } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { trashDaysLeft } from "@/lib/time";
 import { BarChart3 } from "lucide-react";
@@ -12,7 +12,6 @@ import { TypeIcon } from "@/components/type-icon";
 import { cn } from "@/lib/cn";
 
 const nf = new Intl.NumberFormat("de-DE");
-const df = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "short", year: "numeric" });
 
 type Row = Pick<QrCodeRow, "id" | "name" | "slug" | "type" | "mode" | "content" | "style" | "status" | "scan_count" | "created_at" | "deleted_at" | "locked_at">;
 
@@ -46,7 +45,7 @@ export function CodeCard({ code, view = "active" }: { code: Row; view?: CodeView
         <span className="min-w-0">
           <span className="block truncate font-display text-lg leading-tight">{code.name}</span>
           <span className="mt-1 flex items-center gap-1.5 text-xs text-dim"><TypeIcon name={def.icon} className="size-3.5" /> <L>{def.label}</L></span>
-          <span className="mt-0.5 block text-xs text-faint">{df.format(new Date(code.created_at))}</span>
+          <span className="mt-0.5 block text-xs text-faint"><AppDate value={code.created_at} opts={{ day: "2-digit", month: "short", year: "numeric" }} /></span>
         </span>
       </Link>
       <div className="mt-4 flex items-end justify-between border-t border-edge pt-4">

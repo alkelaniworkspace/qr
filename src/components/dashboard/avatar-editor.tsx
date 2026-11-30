@@ -159,7 +159,7 @@ export function AvatarEditor({ userId, url, initial }: { userId: string; url: st
                   >
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element -- local preview
-                      <img src={img.src} alt="" draggable={false} className="pointer-events-none absolute start-1/2 top-1/2 max-w-none"
+                      <img src={img.src} alt="" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-w-none"
                         style={{ width: img.naturalWidth * scale, height: img.naturalHeight * scale, transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))` }} />
                     ) : <span className="grid size-full place-items-center"><Loader2 className="size-6 animate-spin text-white/70" /></span>}
                     <motion.span aria-hidden initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.35 }}
