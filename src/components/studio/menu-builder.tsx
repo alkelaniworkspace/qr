@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ClipboardPaste, Copy, Download, Globe, ImagePlus, LayoutGrid, LayoutList, Link2, Loader2, Plus, Rows3, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ClipboardPaste, Copy, Download, FileUp, Globe, ImagePlus, LayoutGrid, LayoutList, Link2, Loader2, Plus, Rows3, Sparkles, Trash2, X } from "lucide-react";
 import { MENU_BADGES, type MenuItemData, type MenuSectionData } from "@/lib/codes/types";
 import { uploadImage } from "@/lib/upload-image";
 import { Input } from "@/components/ui/field";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { MENU_STYLES } from "@/lib/menu-styles";
 import { proxiedImage } from "@/lib/image-url";
 import { IMPORT_CHANNEL, bookmarkletHref, importCaptured, parseCapturePayload } from "@/lib/menu-capture";
+import { MenuFileImport } from "@/components/studio/menu-file-import";
 
 type Errors = Record<string, string>;
 
@@ -317,13 +318,14 @@ export interface ImportedMenuData {
   cover?: string;
   phone?: string;
   address?: string;
+  hours?: string;
   sections: MenuSectionData[];
   source: string;
 }
 
 export function MenuImport({ onImport }: { onImport: (menu: ImportedMenuData, mode: "replace" | "append") => void }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"url" | "browser" | "paste">("url");
+  const [tab, setTab] = useState<"file" | "url" | "browser" | "paste">("file");
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
   const [pasted, setPasted] = useState<{ html: string; url: string; photos: number } | null>(null);
@@ -422,7 +424,7 @@ export function MenuImport({ onImport }: { onImport: (menu: ImportedMenuData, mo
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-lime text-night"><Download className="size-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Speisekarte importieren</span>
-          <span className="block text-sm text-dim">Von Lieferando, Wolt, Uber Eats oder deiner Website. Gerichte, Preise, Fotos und Allergene kommen automatisch.</span>
+          <span className="block text-sm text-dim">Aus PDF, Foto, Lieferando, Wolt oder deiner Website. Kategorien, Gerichte und Preise kommen automatisch.</span>
         </span>
         <ChevronDown className="size-4 -rotate-90 text-faint transition group-hover:translate-x-0.5" />
       </button>
@@ -430,8 +432,9 @@ export function MenuImport({ onImport }: { onImport: (menu: ImportedMenuData, mo
   }
 
   const tabs = [
+    { id: "file", label: "PDF / Foto", icon: FileUp },
     { id: "url", label: "Aus Link", icon: Link2 },
-    { id: "browser", label: "Aus dem Browser", icon: Globe },
+    { id: "browser", label: "Browser", icon: Globe },
     { id: "paste", label: "Einfügen", icon: ClipboardPaste },
   ] as const;
 
@@ -441,13 +444,15 @@ export function MenuImport({ onImport }: { onImport: (menu: ImportedMenuData, mo
         <p className="font-display text-lg">Speisekarte importieren</p>
         <button type="button" onClick={() => setOpen(false)} aria-label="Schließen" className="grid size-8 place-items-center rounded-full text-faint hover:bg-hi/5 hover:text-fg"><X className="size-4" /></button>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-edge bg-hi/5 p-1 text-[13px] font-semibold sm:inline-grid sm:rounded-full">
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-2xl sm:grid-cols-4 border border-edge bg-hi/5 p-1 text-[13px] font-semibold sm:inline-grid sm:rounded-full">
         {tabs.map((t) => (
           <button key={t.id} type="button" onClick={() => { setTab(t.id); setError(null); }} className={cn("inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition sm:rounded-full sm:px-4", tab === t.id ? "bg-brand text-on-brand" : "text-dim hover:text-fg")}>
             <t.icon className="size-3.5 shrink-0" /> <span className="truncate">{t.label}</span>
           </button>
         ))}
       </div>
+
+      {tab === "file" && <MenuFileImport onImport={(m, mode) => { onImport(m, mode); setOpen(false); }} />}
 
       {tab === "url" && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">

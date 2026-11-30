@@ -359,6 +359,8 @@ function fromEmbedded(blobs: unknown[]): ImportedMenu | null {
 }
 
 // ───────── 3. Claude ─────────
+const AI_MODEL = () => process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
 async function fromAi(text: string, url?: string): Promise<ImportedMenu | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
@@ -371,7 +373,7 @@ ${text.slice(0, 90000)}`;
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5", max_tokens: 16000, messages: [{ role: "user", content: prompt }] }),
+    body: JSON.stringify({ model: AI_MODEL(), max_tokens: 16000, messages: [{ role: "user", content: prompt }] }),
     signal: AbortSignal.timeout(55000),
   }).catch(() => null);
   if (!res?.ok) return null;
@@ -668,4 +670,91 @@ export async function importMenu(input: { url?: string; text?: string; html?: st
       : { ok: false, message: page.error };
   }
   return importFromHtml(page.html, page.url);
+}
+
+
+// ───────── 5. One page of a PDF or a photo (vision) ─────────
+export interface PageItem extends MenuItemData { check?: string }
+export interface PageSection { title: string; note: string; continued: boolean; items: PageItem[] }
+export interface PageResult { restaurant: { name?: string; phone?: string; address?: string; hours?: string }; sections: PageSection[] }
+
+const PAGE_PROMPT = (page: number, total: number, text: string) => `You are reading page ${page} of ${total} of a restaurant menu (a photo or a rendered PDF page). Extract every dish and drink exactly as printed.
+
+Return ONLY JSON, no prose:
+{"restaurant":{"name":"","phone":"","address":"","hours":""},
+ "sections":[{"title":"","note":"","continued":false,
+   "items":[{"name":"","description":"","price":"","sizes":[{"label":"","price":""}],"extras":"","allergens":"","vegan":false,"vegetarian":false,"spicy":false,"check":""}]}]}
+
+Rules:
+- Read the layout like a person: columns left to right, then top to bottom. Section headings become "title". A line under a heading that applies to all its dishes ("alle Pizzen mit Tomatensauce und Käse") goes into "note".
+- If the page starts with dishes before any heading, put them in a section with "continued": true and the title of the section they most likely belong to (or "" if unknown).
+- "name": the dish name only, without its number, price, allergen codes or size. Keep the original language and spelling; fix only obvious OCR errors.
+- "description": ingredients or the short text under the name. Empty if none.
+- Prices: digits with comma decimals and no currency sign ("8,50"). Several prices for one dish (sizes, columns like "klein | groß", "0,3 l | 0,5 l", "Ø 26 | Ø 32") go into "sizes" with the column/size label; then leave "price" empty. A price "ab 7,50" stays "7,50".
+- "extras": paid add-ons printed for that dish, e.g. "Extra Käse +1,00". Empty if none.
+- "allergens": the codes printed next to the dish as written (e.g. "a, g, 3"). Do not invent codes.
+- vegan / vegetarian / spicy only when the menu marks it (word, symbol or legend).
+- "check": a short German reason when you are not sure (unreadable price, cut off text, name unclear). Otherwise "".
+- Skip anything that is not a dish or drink: headers, slogans, addresses, opening hours, legends, "Alle Preise inkl. MwSt.".
+- "restaurant": fill only what is printed on this page. "hours": one line per day group, e.g. "Mo–Fr 11–22 Uhr".
+- Never make up dishes, prices or descriptions.
+${text.trim() ? `\nText layer of this page (may be incomplete or in the wrong order, use it to read names and prices exactly):\n${text.slice(0, 12000)}` : ""}`;
+
+/** Vision extraction for one page. image = base64 JPEG/PNG/WebP without data: prefix. */
+export async function extractMenuPage(input: { image: string; mediaType: string; text: string; page: number; total: number }): Promise<PageResult | null> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return null;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model: AI_MODEL(),
+      max_tokens: 16000,
+      messages: [{ role: "user", content: [
+        { type: "image", source: { type: "base64", media_type: input.mediaType, data: input.image } },
+        { type: "text", text: PAGE_PROMPT(input.page, input.total, input.text) },
+      ] }],
+    }),
+    signal: AbortSignal.timeout(55000),
+  }).catch(() => null);
+  if (!res?.ok) {
+    if (res) console.error("menu page ai", res.status, (await res.text().catch(() => "")).slice(0, 300));
+    return null;
+  }
+  const data = (await res.json().catch(() => null)) as { content?: { type: string; text?: string }[] } | null;
+  const raw = data?.content?.find((c) => c.type === "text")?.text ?? "";
+  let parsed: J;
+  try {
+    parsed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as J;
+  } catch {
+    return null;
+  }
+  const r = isObj(parsed.restaurant) ? parsed.restaurant : {};
+  const sections: PageSection[] = [];
+  for (const s of [parsed.sections].flat().filter(isObj)) {
+    const items: PageItem[] = [];
+    for (const it of [s.items].flat().filter(isObj)) {
+      const item: PageItem = emptyItem();
+      item.name = str(it.name).replace(/^\d{1,3}[.)]?\s+/, "").slice(0, 120);
+      if (!item.name) continue;
+      const extras = str(it.extras);
+      item.description = [str(it.description), extras && `Extras: ${extras}`].filter(Boolean).join(" · ").slice(0, 300);
+      const sizes = [it.sizes].flat().filter(isObj).map((v) => ({ label: str(v.label).slice(0, 40), price: readPrice(v.price) })).filter((v) => v.price);
+      if (sizes.length > 1) item.variants = sizes.slice(0, 8);
+      else item.price = readPrice(sizes[0]?.price || it.price);
+      item.tags = str(it.allergens).slice(0, 80);
+      if (it.vegan) item.badges.push("vegan");
+      else if (it.vegetarian) item.badges.push("vegetarisch");
+      if (it.spicy) item.badges.push("scharf");
+      const check = str(it.check).slice(0, 120);
+      if (check) item.check = check;
+      else if (!item.price && !item.variants.length) item.check = "Kein Preis erkannt";
+      items.push(item);
+    }
+    if (items.length) sections.push({ title: str(s.title).slice(0, 80), note: str(s.note).slice(0, 160), continued: Boolean(s.continued), items: items.slice(0, 120) });
+  }
+  return {
+    restaurant: { name: str(r.name).slice(0, 80), phone: str(r.phone).slice(0, 40), address: str(r.address).slice(0, 160), hours: String(r.hours ?? "").trim().slice(0, 400) },
+    sections,
+  };
 }

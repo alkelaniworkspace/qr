@@ -42,7 +42,7 @@ Read it before starting a task. Update the "Last state" and "Open items" section
 - **Present:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (= `https://www.qlickqr.com`), `VISITOR_SALT`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY` (sending-only, domain qlickqr.com), `MAIL_FROM` (`Qlick <info@qlickqr.com>`).
 - **Also present:** `SEND_EMAIL_HOOK_SECRET` (Supabase Send Email hook, enabled).
 - `STRIPE_WEBHOOK_SECRET` is set (webhook `we_1UcuBDRs50zEu6yi7xY4uDUB` in the **3LedMaker sandbox**, test mode, created by the owner's request for testing).
-- **Missing:** `STRIPE_SECRET_KEY` (owner pastes the sandbox `sk_test_` for testing; for real money a separate Qlick Stripe account with live keys and a new live webhook), optional `STRIPE_AUTOMATIC_TAX=1`, `ANTHROPIC_API_KEY` (optional, AI menu import).
+- **Missing:** `STRIPE_SECRET_KEY` (owner pastes the sandbox `sk_test_` for testing; for real money a separate Qlick Stripe account with live keys and a new live webhook), optional `STRIPE_AUTOMATIC_TAX=1`, `ANTHROPIC_API_KEY` (needed for the AI menu import from links, PDFs and photos).
 
 ### Domain & mail
 - Domain **qlickqr.com** (DNS at Hostinger; apex redirects to `www`). Mailbox `info@qlickqr.com` (Hostinger) = contact + admin e-mail.
@@ -94,7 +94,7 @@ Read it before starting a task. Update the "Last state" and "Open items" section
 - The React-Compiler ESLint rules are strict (e.g. no assignments to `document.*` inside a component; move them into a helper function).
 - `verify-qr` imports `sticker-studio` → `content-form`. Anything that pulls in page CSS must be loaded lazily (`next/dynamic`), see `menu-template-picker.tsx`.
 
-## 7. Last state (2026-11-17)
+## 7. Last state (2026-11-30)
 
 Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new Showcase-style designs …"):
 
@@ -138,6 +138,12 @@ Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new S
 - Google branding verification is approved (Qlick name + logo on the Google consent screen).
 - `site.owner` (name/street/city/phone) in `src/lib/site.ts` is still empty; Impressum is still a placeholder. Needs the owner's legal name and address.
 
+### Session 2026-11-30: AI menu import from PDF / photos
+- New first tab "PDF / Foto" in the menu import (`src/components/studio/menu-file-import.tsx`): drop zone, "Datei wählen" (PDF + images, multiple), "Foto aufnehmen" (`capture="environment"`), progress with page thumbs, review screen (editable categories/items/prices, yellow rows = `check` reason from the AI, "Passt", delete, add), restaurant info (name/phone/address/hours, only fills empty fields), then "Karte ersetzen" / "Ergänzen".
+- Browser side `src/lib/menu-pages.ts`: pdfjs-dist renders each PDF page (max 20) to JPEG ≤2000 px + text layer; photos via `createImageBitmap` (EXIF rotation). One request per page (3 in parallel) to stay under Vercel's 4.5 MB body limit. `mergePages` joins sections that continue across pages.
+- Server: `POST /api/menu-import/page` → `extractMenuPage` in `src/lib/menu-import.ts` (vision). Only Pro/Business/admin (else `upgrade: true`), 120 pages/hour per user. Model is configurable via env `ANTHROPIC_MODEL`.
+- Tested locally with a real PDF and a mocked AI response (no key here). **Needs `ANTHROPIC_API_KEY` on Vercel** (owner sets it), then test with a real menu.
+
 ## 8. Open items / ideas
 
 1. **Owner setup:** in Google Cloud OAuth add origins `https://www.qlickqr.com`, `https://qlickqr.com`; in Supabase Auth set Site URL `https://www.qlickqr.com` + redirect `https://www.qlickqr.com/**`; sign up with `info@qlickqr.com` (becomes admin). Resend domain is verified. Enable the Supabase Send Email hook (Auth → Hooks, HTTPS, URL `https://www.qlickqr.com/api/auth/email`), put its secret into Vercel env `SEND_EMAIL_HOOK_SECRET` and redeploy.
@@ -145,7 +151,7 @@ Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new S
 2. **Translate the studio and dashboard to English.** Only the public site is translated so far.
 3. **Guests (no account)** can still create unlimited dynamic codes server-side (the limit only applies to accounts). Close that if the owner wants it.
 4. **More QR design options** (design panel), requested earlier.
-5. **Test the menu import on real sites** (needs a link from the owner, e.g. Kepizza).
+5. **Test the menu import on real sites and real PDFs/photos** once `ANTHROPIC_API_KEY` is set (needs a link from the owner, e.g. Kepizza).
 6. **Poll page** still has the older look; bring it to the Showcase style.
 7. Owner feedback on the new pages is pending (only the menu was approved explicitly).
 8. Ideas I proposed (the owner has not decided yet):

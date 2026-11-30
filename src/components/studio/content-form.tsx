@@ -94,7 +94,7 @@ export function ContentForm({ type, fields, value, errors, onChange, userId }: P
                       ...value,
                       [field.name]: mode === "replace" ? menu.sections : [...current, ...menu.sections],
                       ...filled("name", menu.name), ...filled("logo", menu.logo), ...filled("cover", menu.cover),
-                      ...filled("phone", menu.phone), ...filled("address", menu.address),
+                      ...filled("phone", menu.phone), ...filled("address", menu.address), ...filled("hours", menu.hours),
                     });
                   }}
                 />
