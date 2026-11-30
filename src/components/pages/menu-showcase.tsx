@@ -114,6 +114,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
   const [sheet, setSheet] = useState<[number, number] | null>(null);
   const [favs, setFavs] = useState<string[]>([]);
   const [bar, setBar] = useState(false);
+  const spyLock = useRef(0);
   const [coverAr, setCoverAr] = useState<{ src: string; ar: number } | null>(null);
   const [dark, setDark] = useState<boolean | null>(null);
   const [now, setNow] = useState<{ state: OpenState | null; line: number } | null>(null);
@@ -133,12 +134,18 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
     if (!acts || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe(acts);
-    const onScroll = () => {
+    // Parallax on the compositor only (one write per frame, no scaling) so scrolling stays calm.
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
       const img = coverRef.current;
-      if (img && window.scrollY < 600) img.style.transform = `translateY(${window.scrollY * 0.35}px) scale(${1 + window.scrollY * 0.0006})`;
+      const y = window.scrollY;
+      if (img && y < 700) img.style.transform = `translate3d(0, ${Math.round(y * 0.22)}px, 0)`;
     };
+    const onScroll = () => { if (!frame && !still) frame = requestAnimationFrame(paint); };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
   }, []);
 
   // Scroll spy for the category chips.
@@ -146,6 +153,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
     const els = sections.map((_, i) => document.getElementById(sid(i))).filter(Boolean) as HTMLElement[];
     if (!els.length || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => {
+      if (Date.now() < spyLock.current) return; // a chip was tapped: let the smooth scroll finish first
       const v = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (v) setActive(Number(v.target.getAttribute("data-i")));
     }, { rootMargin: "-25% 0px -65% 0px" });
@@ -170,6 +178,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
   const wide = t.hero !== "full" && !!coverAr && coverAr.src === s(c.cover) && coverAr.ar >= 1.3;
 
   const goto = (i: number) => {
+    spyLock.current = Date.now() + 900;
     setActive(i);
     document.getElementById(sid(i))?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -248,7 +257,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
           <Head title="Beliebt" note="Was unsere Gäste am liebsten bestellen" right={`${popular.length} Gerichte`} />
           <div className="sc-hs">
             {popular.map(({ it, i, j }, k) => (
-              <div key={`${i}-${j}`} role="button" tabIndex={0} className="sc-pop sc-rv" style={{ "--d": `${k * 0.06}s` } as React.CSSProperties} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
+              <div key={`${i}-${j}`} role="button" tabIndex={0} className="sc-pop" style={{ "--d": `${k * 0.06}s` } as React.CSSProperties} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
                 {k === 0 && <span className="sc-tag">Top</span>}
                 {it.badges.includes("neu") && k > 0 && <span className="sc-tag alt">Neu</span>}
                 <div className="sc-pop-ph"><Photo it={it} width={400} /></div>
@@ -264,6 +273,8 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
         </section>
       )}
 
+      {!sections.length && <div className="sc-card" style={{ textAlign: "center", color: "var(--pg-muted)" }}>Hier erscheinen bald deine Gerichte.</div>}
+
       {sections.map((sec, i) => {
         const items = sec.items.map((it, j) => ({ it, j })).filter(({ it }) => match(it));
         if (q && !items.length) return null;
@@ -274,7 +285,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
             {lay === "grid" && (
               <div className="sc-grid">
                 {items.map(({ it, j }, k) => (
-                  <div key={j} role="button" tabIndex={0} className={`sc-gt sc-rv ${it.soldOut ? "out" : ""}`} style={{ "--d": `${(k % 2) * 0.06}s` } as React.CSSProperties} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
+                  <div key={j} role="button" tabIndex={0} className={`sc-gt ${it.soldOut ? "out" : ""}`} style={{ "--d": `${(k % 2) * 0.06}s` } as React.CSSProperties} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
                     <div className="sc-im"><Photo it={it} width={500} />{it.badges[0] && <Badge b={it.badges[0]} />}</div>
                     <div className="sc-tx"><b>{it.name}</b>{it.description && <p>{it.description}</p>}
                       {it.variants.filter((v) => v.price).length > 0 ? (
@@ -288,7 +299,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
             {lay === "cards" && (
               <div className="sc-hs">
                 {items.map(({ it, j }, k) => (
-                  <div key={j} role="button" tabIndex={0} className={`sc-dc sc-rv ${it.soldOut ? "out" : ""}`} style={{ "--d": `${k * 0.06}s` } as React.CSSProperties} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
+                  <div key={j} role="button" tabIndex={0} className={`sc-dc ${it.soldOut ? "out" : ""}`} style={{ "--d": `${k * 0.06}s` } as React.CSSProperties} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
                     <Photo it={it} width={700} />
                     {it.soldOut && <span className="sc-so">Heute ausverkauft</span>}
                     <div className="sc-tx"><b>{it.name}</b>{it.description && <p>{it.description}</p>}<span className="sc-pc">{fromPrice(it)}</span></div>
@@ -310,7 +321,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
             {lay === "list" && (
               <div className="sc-list">
                 {items.map(({ it, j }) => (
-                  <div key={j} role="button" tabIndex={0} className={`sc-it sc-rv ${it.soldOut ? "out" : ""}`} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
+                  <div key={j} role="button" tabIndex={0} className={`sc-it ${it.soldOut ? "out" : ""}`} onClick={() => setSheet([i, j])} onKeyDown={(e) => e.key === "Enter" && setSheet([i, j])}>
                     <div className="sc-tx">
                       <b>{it.name}</b>
                       {it.description && <p>{it.description}</p>}
@@ -519,7 +530,7 @@ export function Reviews({ rating, ratingNum, count, url, reviews }: { rating: st
       {reviews.length > 0 && (
         <div className="sc-hs" style={{ marginTop: 12 }}>
           {reviews.map((r, k) => (
-            <div key={k} className="sc-rc sc-rv" style={{ "--d": `${k * 0.06}s` } as React.CSSProperties}>
+            <div key={k} className="sc-rc" style={{ "--d": `${k * 0.06}s` } as React.CSSProperties}>
               <div className="sc-who"><span className="sc-av" style={{ background: ["var(--accent)", "var(--pg-fg)", "#f5a524", "#6a52e0"][k % 4] }}>{r.name.charAt(0)}</span><div><b>{r.name}</b>{r.when && <small>{r.when}</small>}</div></div>
               <Stars n={r.stars ?? 5} />
               <p>{r.text}</p>

@@ -1,5 +1,8 @@
 /** Arabic app UI, keyed by the German text used in the code. Missing keys stay German. */
 export const AR: Record<string, string> = {
+ "Deine Karte ist noch leer": "قائمتك فارغة حالياً",
+ "Importiere sie oben aus PDF, Foto oder Link. Oder lege deine erste Kategorie selbst an.": "استوردها من الأعلى من PDF أو صورة أو رابط. أو أنشئ أول قسم بنفسك.",
+ "Erste Kategorie anlegen": "إنشاء أول قسم",
  "Sprache": "اللغة",
  "Arabisch gilt für Studio, Dashboard und Verwaltung. Deine Seiten für Gäste bleiben, wie du sie schreibst.": "العربية تشمل الاستوديو ولوحة التحكم والإدارة. صفحاتك للضيوف تبقى كما تكتبها.",
  " Die E-Mail ist raus.": " تم إرسال الإيميل.",

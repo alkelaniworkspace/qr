@@ -32,27 +32,27 @@ export const MENU_STYLES: MenuStyle[] = [
   {
     id: "bistro", label: "Bistro", hint: "Warm, Serif, Papier", layout: "list", hero: "overlay", heading: "ornament",
     vars: { "--pg-bg": "#f4ede1", "--pg-fg": "#2b1d14", "--pg-card": "#fbf7f0", "--pg-line": "#e3d6c3", "--pg-muted": "#7a6553", "--pg-soft": "#ece2d2" },
-    accent: "#b4532a", display: "'Fraunces Variable', Georgia, serif", headingScale: 1.05, radius: 14,
+    accent: "#b4532a", display: "'Fraunces Variable', Georgia, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", headingScale: 1.05, radius: 14,
   },
   {
     id: "cafe", label: "Café", hint: "Weich, Display-Serif", layout: "grid", hero: "soft", heading: "script",
     vars: { "--pg-bg": "#f6efe8", "--pg-fg": "#3a2a22", "--pg-card": "#ffffff", "--pg-line": "#eadfd4", "--pg-muted": "#8a7465", "--pg-soft": "#efe4d8" },
-    accent: "#b8714a", display: "'DM Serif Display', Georgia, serif", headingScale: 1.1, radius: 24,
+    accent: "#b8714a", display: "'DM Serif Display', Georgia, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", headingScale: 1.1, radius: 24,
   },
   {
     id: "street", label: "Street Food", hint: "Laut, dunkel, Neon", layout: "grid", hero: "bold", heading: "block",
     vars: { "--pg-bg": "#0d0d0d", "--pg-fg": "#fafafa", "--pg-card": "#181818", "--pg-line": "rgba(255,255,255,0.1)", "--pg-muted": "#a3a3a3", "--pg-soft": "#222222" },
-    accent: "#ffd60a", display: "Poppins, sans-serif", headingScale: 1.1, radius: 8, dark: true,
+    accent: "#ffd60a", display: "Poppins, 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", headingScale: 1.1, radius: 8, dark: true,
   },
   {
     id: "fine", label: "Fine Dining", hint: "Schwarz & Gold", layout: "elegant", hero: "centered", heading: "lines",
     vars: { "--pg-bg": "#0e0d0b", "--pg-fg": "#f3ead8", "--pg-card": "#15130f", "--pg-line": "rgba(214,180,110,0.22)", "--pg-muted": "#b3a68c", "--pg-soft": "#1c1915" },
-    accent: "#d6b46e", display: "'Cormorant Garamond', Garamond, serif", headingScale: 1.25, radius: 2, dark: true,
+    accent: "#d6b46e", display: "'Cormorant Garamond', Garamond, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", headingScale: 1.25, radius: 2, dark: true,
   },
   {
     id: "trattoria", label: "Trattoria", hint: "Italienisch, rot-weiß", layout: "cards", hero: "overlay", heading: "underline",
     vars: { "--pg-bg": "#fbf8f1", "--pg-fg": "#1f2a1f", "--pg-card": "#ffffff", "--pg-line": "#e7dfcd", "--pg-muted": "#6f6a5a", "--pg-soft": "#f1ebdc" },
-    accent: "#b3261e", display: "'Playfair Display Variable', Georgia, serif", headingScale: 1.05, radius: 12,
+    accent: "#b3261e", display: "'Playfair Display Variable', Georgia, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", headingScale: 1.05, radius: 12,
   },
 ];
 

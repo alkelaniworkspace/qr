@@ -21,13 +21,13 @@ export interface FormLook {
 }
 
 export const FORM_FONTS: Record<string, { label: string; display: string; body: string; weight: number; tracking: string }> = {
-  inter: { label: "Inter", display: "'Inter Variable', Inter, system-ui, sans-serif", body: "'Inter Variable', Inter, system-ui, sans-serif", weight: 750, tracking: "-0.035em" },
-  jakarta: { label: "Jakarta", display: "'Plus Jakarta Sans Variable', 'Inter Variable', sans-serif", body: "'Plus Jakarta Sans Variable', 'Inter Variable', sans-serif", weight: 800, tracking: "-0.035em" },
-  poppins: { label: "Poppins", display: "Poppins, 'Inter Variable', sans-serif", body: "'Inter Variable', Inter, sans-serif", weight: 700, tracking: "-0.03em" },
-  fraunces: { label: "Fraunces", display: "'Fraunces Variable', Georgia, serif", body: "'Inter Variable', Inter, sans-serif", weight: 600, tracking: "-0.02em" },
-  playfair: { label: "Playfair", display: "'Playfair Display Variable', Georgia, serif", body: "'Inter Variable', Inter, sans-serif", weight: 600, tracking: "-0.01em" },
-  cormorant: { label: "Cormorant", display: "'Cormorant Garamond', Garamond, serif", body: "'Inter Variable', Inter, sans-serif", weight: 600, tracking: "0" },
-  dmserif: { label: "DM Serif", display: "'DM Serif Display', Georgia, serif", body: "'Inter Variable', Inter, sans-serif", weight: 400, tracking: "-0.01em" },
+  inter: { label: "Inter", display: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif", body: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif", weight: 750, tracking: "-0.035em" },
+  jakarta: { label: "Jakarta", display: "'Plus Jakarta Sans Variable', 'Inter Variable', 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", body: "'Plus Jakarta Sans Variable', 'Inter Variable', 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", weight: 800, tracking: "-0.035em" },
+  poppins: { label: "Poppins", display: "Poppins, 'Inter Variable', 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", body: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", weight: 700, tracking: "-0.03em" },
+  fraunces: { label: "Fraunces", display: "'Fraunces Variable', Georgia, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", body: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", weight: 600, tracking: "-0.02em" },
+  playfair: { label: "Playfair", display: "'Playfair Display Variable', Georgia, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", body: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", weight: 600, tracking: "-0.01em" },
+  cormorant: { label: "Cormorant", display: "'Cormorant Garamond', Garamond, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", body: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", weight: 600, tracking: "0" },
+  dmserif: { label: "DM Serif", display: "'DM Serif Display', Georgia, 'Thmanyah Serif Display', 'Thmanyah Sans', 'IBM Plex Sans Arabic', serif", body: "'Inter Variable', Inter, 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif", weight: 400, tracking: "-0.01em" },
 };
 
 const P = (bg: string, card: string, fg: string, muted: string, line: string, field: string, accent: string): Palette => ({ bg, card, fg, muted, line, field, accent });

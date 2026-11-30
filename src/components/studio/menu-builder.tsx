@@ -170,6 +170,16 @@ export function MenuBuilder({ value, onChange, errors, prefix }: { value: Partia
 
   const sectionHasError = (i: number) => Object.keys(errors).some((k) => k.startsWith(`${prefix}.${i}.`));
 
+  if (!sections.length) {
+    return (
+      <div className="flex flex-col items-center rounded-2xl border border-dashed border-edge-strong bg-bg/40 px-4 py-8 text-center">
+        <p className="font-semibold"><L>{"Deine Karte ist noch leer"}</L></p>
+        <p className="mt-1 max-w-sm text-sm text-dim"><L>{"Importiere sie oben aus PDF, Foto oder Link. Oder lege deine erste Kategorie selbst an."}</L></p>
+        <Button type="button" variant="secondary" className="mt-4" onClick={addSection}><Plus className="size-4" /> <L>{"Erste Kategorie anlegen"}</L></Button>
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-2xl border border-edge bg-bg/40">
       {/* Category tabs, like the guest will see them */}
@@ -207,7 +217,7 @@ export function MenuBuilder({ value, onChange, errors, prefix }: { value: Partia
             <div className="flex items-center gap-1">
               <IconBtn label={l$("Kategorie nach links")} onClick={() => { onChange(move(sections, cur, -1)); setActive(Math.max(0, cur - 1)); }}><ArrowUp className="size-4 -rotate-90" /></IconBtn>
               <IconBtn label={l$("Kategorie nach rechts")} onClick={() => { onChange(move(sections, cur, 1)); setActive(Math.min(sections.length - 1, cur + 1)); }}><ArrowDown className="size-4 -rotate-90" /></IconBtn>
-              <IconBtn label={l$("Kategorie löschen")} danger disabled={sections.length < 2} onClick={() => { onChange(sections.filter((_, k) => k !== cur)); setActive(Math.max(0, cur - 1)); }}><Trash2 className="size-4" /></IconBtn>
+              <IconBtn label={l$("Kategorie löschen")} danger onClick={() => { onChange(sections.filter((_, k) => k !== cur)); setActive(Math.max(0, cur - 1)); }}><Trash2 className="size-4" /></IconBtn>
             </div>
           </div>
           <Input className="mt-2" value={section.note} placeholder={l$("Hinweis zur Kategorie (optional), z. B. Alle Pizzen auch glutenfrei")} onChange={(e) => setSection(cur, { ...section, note: e.target.value })} />
@@ -327,9 +337,9 @@ export interface ImportedMenuData {
   source: string;
 }
 
-export function MenuImport({ onImport }: { onImport: (menu: ImportedMenuData, mode: "replace" | "append") => void }) {
+export function MenuImport({ onImport, defaultOpen = false }: { onImport: (menu: ImportedMenuData, mode: "replace" | "append") => void; defaultOpen?: boolean }) {
   const l$ = useL();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [tab, setTab] = useState<"file" | "url" | "browser" | "paste">("file");
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");

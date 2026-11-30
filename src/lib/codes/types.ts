@@ -263,10 +263,7 @@ export const CODE_TYPES: Record<CodeTypeId, CodeTypeDef> = {
       subtitle: "",
       logo: "",
       cover: "",
-      sections: [
-        { title: "Döner", note: "", items: [{ name: "Döner im Brot", description: "Kalbfleisch, Salat, Tomaten, Zwiebeln, Soße nach Wahl", price: "7,50", tags: "A, G", image: "", variants: [], badges: ["beliebt"], soldOut: false }] },
-        { title: "Pizza", note: "", items: [{ name: "Pizza Margherita", description: "Tomatensoße, Mozzarella, Basilikum", price: "", tags: "A, G", image: "", variants: [{ label: "Ø 26 cm", price: "8,90" }, { label: "Ø 32 cm", price: "11,90" }], badges: ["vegetarisch"], soldOut: false }] },
-      ],
+      sections: [],
       phone: "",
       address: "",
       hours: "",

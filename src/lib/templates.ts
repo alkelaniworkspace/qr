@@ -49,7 +49,9 @@ const BASE_MENU = { phone: "02362 123 45", whatsapp: "+49 170 1234567", address:
 function menu(id: string, name: string, hint: string, icon: string, template: string, preset: string, c: Record<string, unknown>): Starter {
   const t = menuTemplate(template);
   const preview = { ...BASE_MENU, ...c, template, design: t?.design };
-  return { id, name, hint, icon, type: "menu", category: "gastro", preset, preview, content: withoutPhotos(preview) };
+  // The real menu starts with the look only: no sample dishes, offers, reviews or ratings.
+  const content = { ...withoutPhotos(preview), name: "", subtitle: "", hours: "", sections: [], promos: [], reviews: [], rating: "", ratingCount: "", delivery: "", pickup: "" };
+  return { id, name, hint, icon, type: "menu", category: "gastro", preset, preview, content };
 }
 
 function page(id: string, name: string, hint: string, icon: string, type: CodeTypeId, category: StarterCategory, look: string, preset: string, extra: Record<string, unknown> = {}): Starter {
