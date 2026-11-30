@@ -450,7 +450,7 @@ function Badge({ b }: { b: string }) {
 
 export function Head({ title, note, right }: { title: string; note?: string; right?: string }) {
   return (
-    <div className="sc-hd sc-rv">
+    <div className="sc-hd">
       <div><h2 className="pg-display">{title}</h2>{note && <p>{note}</p>}</div>
       {right && <span>{right}</span>}
     </div>
@@ -460,10 +460,26 @@ export function Head({ title, note, right }: { title: string; note?: string; rig
 function Chips({ sections, active, onGo }: { sections: MenuSectionData[]; active: number; onGo: (i: number) => void }) {
   const tx = useTx();
   const ref = useRef<HTMLDivElement>(null);
+  // Keep the active chip in view, but only once the page has stopped moving and only by
+  // the few pixels needed. Sliding the chip row during the vertical scroll looked shaky.
   useEffect(() => {
     const nav = ref.current;
-    const el = nav?.querySelector<HTMLElement>(`[data-c="${active}"]`);
-    if (nav && el) { const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect(); if (r.left < n.left || r.right > n.right) nav.scrollBy({ left: r.left - n.left - 16, behavior: "smooth" }); }
+    if (!nav) return;
+    let t = 0;
+    const settle = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        const el = nav.querySelector<HTMLElement>(`[data-c="${active}"]`);
+        if (!el) return;
+        const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect();
+        const pad = 16;
+        if (r.left < n.left + pad) nav.scrollBy({ left: r.left - n.left - pad, behavior: "smooth" });
+        else if (r.right > n.right - pad) nav.scrollBy({ left: r.right - n.right + pad, behavior: "smooth" });
+      }, 180);
+    };
+    settle();
+    window.addEventListener("scroll", settle, { passive: true });
+    return () => { window.clearTimeout(t); window.removeEventListener("scroll", settle); };
   }, [active]);
   return (
     <div ref={ref} className="sc-cats">
