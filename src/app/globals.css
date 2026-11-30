@@ -383,7 +383,7 @@
     radial-gradient(70% 50% at 50% 100%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 70%);
   background-size: 140% 140%;
 }
-.pg[data-bg="mesh"][data-motion="lively"] .pg-bgfx { animation: pg-mesh 18s ease-in-out infinite alternate; }
+/* The background layer is as tall as the page: animating it repaints everything, so it stays still. */
 .pg[data-bg="dots"] .pg-bgfx { background-image: radial-gradient(color-mix(in srgb, var(--pg-fg) 16%, transparent) 1.2px, transparent 1.3px); background-size: 18px 18px; -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%); }
 .pg[data-bg="grid"] .pg-bgfx { background-image: linear-gradient(color-mix(in srgb, var(--pg-fg) 8%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--pg-fg) 8%, transparent) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(120% 70% at 50% 0%, #000, transparent 80%); mask-image: radial-gradient(120% 70% at 50% 0%, #000, transparent 80%); }
 .pg[data-bg="waves"] .pg-bgfx::before {
@@ -391,7 +391,7 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 20 C 20 5, 60 5, 80 20 S 140 35, 160 20' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 20 C 20 5, 60 5, 80 20 S 140 35, 160 20' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") repeat;
 }
-.pg[data-bg="image"] .pg-bgfx img { width: 100%; height: 100%; object-fit: cover; }
+.pg[data-bg="image"] .pg-bgfx img { position: sticky; top: 0; width: 100%; height: 100lvh; object-fit: cover; }
 .pg[data-bg="image"] .pg-bgfx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--pg-bg) 55%, transparent), color-mix(in srgb, var(--pg-bg) 92%, transparent) 45%, var(--pg-bg)); }
 
 @keyframes pg-mesh { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
@@ -550,3 +550,12 @@
   font-family: var(--font-sans);
 }
 [lang="ar"] .font-display { line-height: 1.35; }
+
+/* Phones: blurring what lies behind (glass cards, bars, buttons) is redone on every scroll frame and
+   makes guest pages feel shaky. On touch screens the glass becomes a calm, almost solid surface. */
+@media (hover: none) {
+  .pg *, .pg *::before, .pg *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .pg[data-card="glass"] .pg-card { background: color-mix(in srgb, var(--pg-card) 88%, transparent); }
+  .pg[data-btn="glass"] .pg-btn { background: color-mix(in srgb, var(--pg-card) 80%, transparent); }
+  .pg .lk-glass .lk { background: color-mix(in srgb, var(--pg-card) 80%, transparent) !important; }
+}

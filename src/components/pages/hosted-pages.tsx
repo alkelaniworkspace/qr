@@ -17,7 +17,7 @@ import type { PublicCode } from "@/lib/codes/public";
 import { site } from "@/lib/site";
 import { designVars, resolveDesign, type Design } from "@/lib/page-design";
 import { menuTemplate } from "@/lib/menu-templates";
-import { MenuPage } from "./menu-page";
+import { ClassicMenu } from "./menu-lang";
 import { ShowcaseMenu } from "./menu-showcase";
 import { PollPage } from "./poll-page";
 import { SmartImg } from "./smart-img";
@@ -70,7 +70,7 @@ export function HostedPage({ code, links }: { code: PublicCode; links?: PageLink
   switch (code.type) {
     case "vcard": body = <VCardPage code={code} c={c} d={d} links={links} />; break;
     case "links": body = <LinksPage c={c} d={d} />; break;
-    case "menu": body = tpl?.engine === "showcase" ? <ShowcaseMenu c={c} t={tpl} /> : <MenuPage c={c} />; break;
+    case "menu": body = tpl?.engine === "showcase" ? <ShowcaseMenu c={c} t={tpl} /> : <ClassicMenu c={c} />; break;
     case "review": body = <ReviewPage c={c} d={d} />; break;
     case "coupon": body = <CouponPage c={c} d={d} />; break;
     case "pdf": body = <PdfPage c={c} d={d} />; break;

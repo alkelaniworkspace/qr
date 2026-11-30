@@ -10,6 +10,8 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/cn";
 import { DateTimeField } from "@/components/ui/date-time-field";
 import { ImageField, LayoutPicker, MenuBuilder, MenuImport, MenuStylePicker } from "./menu-builder";
+import { MenuLanguages } from "@/components/studio/menu-languages";
+import { menuLangs } from "@/lib/menu-i18n";
 import { DesignEditor } from "./design-editor";
 import { MenuTemplatePicker } from "./menu-template-picker";
 import { PageLookPicker } from "./page-look-picker";
@@ -103,8 +105,9 @@ export function ContentForm({ type, fields, value, errors, onChange, userId }: P
                   }}
                 />
                 <p className="mb-2 text-xs font-bold text-dim"><L>{field.label}</L></p>
-                <MenuBuilder value={(value[field.name] as MenuSectionData[]) ?? []} errors={errors} prefix={field.name} onChange={(v) => set(field.name, v)} />
+                <MenuBuilder value={(value[field.name] as MenuSectionData[]) ?? []} errors={errors} prefix={field.name} onChange={(v) => set(field.name, v)} langs={menuLangs(value).all.slice(1)} />
                 <L>{error && <p className="mt-1.5 text-xs text-rose">{error}</p>}</L>
+                <div className="mt-4"><MenuLanguages value={value} onChange={(patch) => onChange({ ...value, ...patch })} /></div>
               </div>
             );
           case "section":

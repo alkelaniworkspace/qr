@@ -1,5 +1,18 @@
 /** Arabic app UI, keyed by the German text used in the code. Missing keys stay German. */
 export const AR: Record<string, string> = {
+ "Sprachen der Karte": "لغات القائمة",
+ "Gäste wählen die Sprache oben auf der Seite. Die Übersetzung schreibt Gerichte so, wie man sie im Land kennt, nicht Wort für Wort.": "الضيوف يختارون اللغة أعلى الصفحة. الترجمة تكتب الأطباق كما تُعرف في البلد، وليس كلمة بكلمة.",
+ "Deine Karte ist geschrieben auf": "قائمتك مكتوبة بـ",
+ "Zusätzlich anzeigen auf": "اعرضها أيضاً بـ",
+ "Jetzt übersetzen": "ترجم الآن",
+ "Übersetze": "جاري الترجمة",
+ "Alles neu übersetzen": "إعادة ترجمة الكل",
+ "Erst Gerichte hinzufügen.": "أضف أطباقاً أولاً.",
+ "Übersetzt:": "تمت الترجمة:",
+ "Einzelne Texte kannst du bei jedem Gericht anpassen.": "تقدر تعدّل أي نص عند كل طبق.",
+ "Übersetzen ist im Pro-Tarif enthalten.": "الترجمة متاحة في باقة Pro.",
+ "Die Übersetzung hat nicht geklappt. Bitte erneut versuchen.": "لم تنجح الترجمة. حاول مرة أخرى.",
+ "Tarife ansehen": "عرض الباقات",
  "Kategorien übernommen": "أقسام تمت إضافتها",
  "Sie stehen jetzt unten in deiner Karte. Dort kannst du alles ändern, Fotos ergänzen oder löschen.": "صارت الآن بالأسفل في قائمتك. هناك تقدر تعدّل كل شيء، تضيف صوراً أو تحذف.",
  "Deine Karte ist noch leer": "قائمتك فارغة حالياً",

@@ -95,7 +95,7 @@ Read it before starting a task. Update the "Last state" and "Open items" section
 - The React-Compiler ESLint rules are strict (e.g. no assignments to `document.*` inside a component; move them into a helper function).
 - `verify-qr` imports `sticker-studio` → `content-form`. Anything that pulls in page CSS must be loaded lazily (`next/dynamic`), see `menu-template-picker.tsx`.
 
-## 7. Last state (2026-11-30)
+## 7. Last state (2026-12-01)
 
 Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new Showcase-style designs …"):
 
@@ -156,6 +156,14 @@ Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new S
 - Arabic font everywhere: every font stack (app, hosted pages, menus, forms) lists "Thmanyah Sans" (serif stacks also "Thmanyah Serif Display") and then "IBM Plex Sans Arabic" (loaded globally from fontsource). **Thmanyah files are still missing**: once the owner uploads them, convert to woff2 into `public/fonts/thmanyah/` and add the `@font-face` rules in `globals.css` (font-display: swap, unicode-range Arabic).
 - Not translated yet: the public site (de/en only), print step (`src/components/print/*`, keeps poster texts German on purpose), toast/error texts built with template strings.
 
+### Session 2026-12-01: steadier guest pages, menu languages
+- Shaky guest pages: removed the scroll-linked cover parallax, block reveals are opacity only, the page background layer no longer animates (it is page-tall, animating it repainted everything), `image` backgrounds use a sticky viewport-high img, and on touch screens (`hover: none`) all `backdrop-filter` inside `.pg` is off (glass becomes a near-solid surface). Floating call bar is solid.
+- Menu languages (`src/lib/menu-i18n.ts`): menu content has `baseLang` (de|ar|tr), `langs` and translations stored next to the originals (`i18n.{lang}` on items {name, description}, sections {title, note}, promos, menu {subtitle, footer}); schema in `types.ts` (`trMap`). `localizeMenu(c, lang)` swaps texts (falls back per text), `menuUi(lang)` translates the fixed words of the Showcase page, `localizeOpenLabel` the open/closed label.
+- Editor: `menu-languages.tsx` (card under the menu builder: base language, extra languages with n/m counter, "Jetzt übersetzen" / "Alles neu übersetzen"); per-dish translation inputs in the expanded dish of `MenuBuilder` (`langs` prop).
+- AI: `translateMenu` + `POST /api/menu-import/translate` (Pro/Business/admin, 60/h). Natural menu language per country (prompt has examples per language), not word by word. Client sends parts of ~45 dishes in parallel per language.
+- Guest page: Showcase has a language switch top-left on the cover (DE / عربي / TR); choice saved in localStorage `qlick.menuLang`, else the phone language if offered. Arabic switches the menu (and the dish sheet) to `dir="rtl"`; prices, times and chips are bidi-isolated. Category icons use the original title (`srcTitle`). Classic menu engine: `ClassicMenu` in `menu-lang.tsx` adds a small switch above the menu.
+- Not tested against the live AI (no key here); mocked locally. Test a real translation in production.
+
 ## 8. Open items / ideas
 
 1. **Owner setup:** in Google Cloud OAuth add origins `https://www.qlickqr.com`, `https://qlickqr.com`; in Supabase Auth set Site URL `https://www.qlickqr.com` + redirect `https://www.qlickqr.com/**`; sign up with `info@qlickqr.com` (becomes admin). Resend domain is verified. Enable the Supabase Send Email hook (Auth → Hooks, HTTPS, URL `https://www.qlickqr.com/api/auth/email`), put its secret into Vercel env `SEND_EMAIL_HOOK_SECRET` and redeploy.
@@ -168,7 +176,6 @@ Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new S
 7. Owner feedback on the new pages is pending (only the menu was approved explicitly).
 8. Ideas I proposed (the owner has not decided yet):
    - ordering at the table via WhatsApp;
-   - multilingual menus;
    - daily dish / happy hour by time;
    - one code per table with statistics;
    - review prompt after visiting the menu;

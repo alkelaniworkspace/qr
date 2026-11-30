@@ -806,3 +806,68 @@ ${listing.slice(0, 40000)}`;
     return null;
   }
 }
+
+// ───────── 7. Translate a menu (natural, the way menus are written in that country) ─────────
+export interface TranslateInput {
+  base: string;
+  target: string;
+  sections: { title: string; note: string; items: { name: string; description: string }[] }[];
+  promos: { kicker: string; title: string; text: string; tag: string }[];
+  subtitle: string;
+  footer: string;
+}
+const LANG_NAME: Record<string, string> = { de: "German", ar: "Arabic", tr: "Turkish" };
+const LANG_STYLE: Record<string, string> = {
+  ar: "Write like Arabic restaurant menus in Syria, Lebanon and the Gulf: Modern Standard Arabic with the dish names guests actually use (e.g. Döner → شاورما when it is the wrap/sandwich, Dürüm → شاورما عربي or راب, Pommes → بطاطا مقلية, Schnitzel → شنيتسل, Grillteller → صحن مشاوي, Hähnchen → دجاج, Kalbfleisch → لحم عجل). Western dish names that are known in Arabic keep their usual Arabic spelling (بيتزا مارغريتا, برغر, باستا كاربونارا, فلافل, حمص). Use Arabic script only, no tashkeel.",
+  tr: "Write like menus in Turkey: the names Turkish guests use (Döner → Döner, Dürüm → Dürüm, Grillteller → Izgara tabağı, Hähnchen → Tavuk, Kalbfleisch → Dana eti, Pommes → Patates kızartması, Ayran → Ayran, Lahmacun → Lahmacun). International dishes keep their common Turkish spelling (Pizza Margarita, Hamburger, Makarna).",
+  de: "Write like menus in German restaurants and Imbiss shops: the names German guests use (شاورما → Schawarma or Döner when it is döner, فلافل → Falafel, حمص → Hummus, مشاوي → Grillteller, Tavuk → Hähnchen, Izgara → vom Grill). Keep proper dish names that are known in Germany.",
+};
+
+/** Returns the same structure in the target language, or null. Natural menu language, not word by word. */
+export async function translateMenu(input: TranslateInput): Promise<TranslateInput | null> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return null;
+  const src = { sections: input.sections, promos: input.promos, subtitle: input.subtitle, footer: input.footer };
+  const prompt = `Translate this restaurant menu from ${LANG_NAME[input.base] ?? input.base} into ${LANG_NAME[input.target] ?? input.target}.
+
+This is not a word-by-word translation. Write it the way a good local menu in that language is written, so guests recognise every dish at once:
+- ${LANG_STYLE[input.target] ?? "Use the dish names that are common in that language."}
+- Keep proper names and brand names (restaurant name, "Coca-Cola", "Fanta").
+- Category titles short and usual for menus.
+- Descriptions short, natural and appetising. Ingredient lists stay ingredient lists.
+- Keep numbers, sizes, units, prices and allergen codes exactly (e.g. "0,33 l", "Ø 32 cm", "A, G").
+- Empty strings stay empty.
+- Return exactly the same JSON structure with the same number of sections and items in the same order. Only the texts change.
+
+Return ONLY the JSON.
+
+${JSON.stringify(src)}`;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: AI_MODEL(), max_tokens: 16000, messages: [{ role: "user", content: prompt }] }),
+    signal: AbortSignal.timeout(58000),
+  }).catch(() => null);
+  if (!res?.ok) {
+    if (res) console.error("menu translate ai", res.status, (await res.text().catch(() => "")).slice(0, 300));
+    return null;
+  }
+  const data = (await res.json().catch(() => null)) as { content?: { type: string; text?: string }[] } | null;
+  const raw = data?.content?.find((c) => c.type === "text")?.text ?? "";
+  try {
+    const out = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as Partial<TranslateInput>;
+    const t = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    return {
+      ...input,
+      subtitle: t(out.subtitle, 120),
+      footer: t(out.footer, 600),
+      sections: input.sections.map((s, i) => {
+        const o = out.sections?.[i];
+        return { title: t(o?.title, 80), note: t(o?.note, 160), items: s.items.map((_, j) => ({ name: t(o?.items?.[j]?.name, 160), description: t(o?.items?.[j]?.description, 400) })) };
+      }),
+      promos: input.promos.map((_, i) => { const o = out.promos?.[i]; return { kicker: t(o?.kicker, 40), title: t(o?.title, 60), text: t(o?.text, 160), tag: t(o?.tag, 30) }; }),
+    };
+  } catch {
+    return null;
+  }
+}

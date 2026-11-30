@@ -51,7 +51,7 @@ export function StepDock({ step, reached, canOpen, onStep, backLabel, nextLabel,
               const active = n === step;
               const done = n < step || (n <= reached && n !== step);
               return (
-                <li key={label} className={cn("flex items-center gap-1.5", active ? "min-w-0 flex-1" : "flex-none")}>
+                <li key={label} className={cn("flex items-center gap-1.5", active ? "min-w-[104px] flex-1" : "flex-none")}>
                   <button type="button" disabled={!canOpen(n)} onClick={() => onStep(n)} title={l$(label)}
                     className={cn("flex h-11 min-w-0 items-center gap-2 rounded-2xl transition disabled:cursor-default",
                       active ? "flex-1 bg-fg ps-1.5 pe-3.5 text-bg" : "px-1.5 hover:bg-hi/[0.06]")}>
@@ -59,7 +59,7 @@ export function StepDock({ step, reached, canOpen, onStep, backLabel, nextLabel,
                       active ? "bg-lime text-night" : done ? "bg-lime/90 text-night" : "border border-edge-strong text-faint")}>
                       {done && !active ? <Check className="size-4" strokeWidth={3} /> : n}
                     </span>
-                    {active && <span className="min-w-0 leading-tight"><span className="block text-[11px] font-medium opacity-60"><L>{"Schritt"}</L> {n} <L>{"von 4"}</L></span><span className="block truncate text-[14px] font-bold"><L>{label}</L></span></span>}
+                    {active && <span className="min-w-0 leading-tight"><span className="block truncate whitespace-nowrap text-[11px] font-medium opacity-60"><L>{"Schritt"}</L> {n} <L>{"von 4"}</L></span><span className="block truncate text-[14px] font-bold"><L>{label}</L></span></span>}
                   </button>
                   {i < 3 && <span className={cn("h-[2px] w-4 shrink-0 rounded-full", n < step ? "bg-lime" : "bg-hi/15")} />}
                 </li>

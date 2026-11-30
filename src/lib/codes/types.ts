@@ -79,6 +79,7 @@ export const LINK_STYLES = ["cards", "brand", "tiles", "glass", "outline", "spot
 /** Images are uploaded to our storage (or any https URL). */
 const imageUrl = () => z.string().trim().max(600).default("").refine((v) => !v || /^https:\/\/[^\s"'<>]+$/.test(v), "Ungültiges Bild");
 export const MENU_BADGES = ["beliebt", "neu", "vegan", "vegetarisch", "scharf", "hausgemacht"] as const;
+const trMap = (keys: string[], max = 400) => z.record(z.string().max(4), z.object(Object.fromEntries(keys.map((k) => [k, z.string().trim().max(max).optional()]))).partial()).optional();
 const menuItem = z.object({
   name: reqStr("Gericht", 120),
   description: str(300),
@@ -88,10 +89,11 @@ const menuItem = z.object({
   variants: z.array(z.object({ label: str(40), price: str(20) })).max(8).default([]),
   badges: z.array(z.enum(MENU_BADGES)).max(6).default([]),
   soldOut: z.boolean().default(false),
+  i18n: trMap(["name", "description"]),
 });
 export const SECTION_LAYOUTS = ["auto", "list", "grid", "cards", "compact"] as const;
-const menuSection = z.object({ title: reqStr("Kategorie", 80), note: str(160), layout: z.enum(SECTION_LAYOUTS).optional(), items: z.array(menuItem).max(120) });
-const promo = z.object({ kicker: str(40), title: reqStr("Titel", 60), text: str(160), tag: str(30), image: imageUrl() });
+const menuSection = z.object({ title: reqStr("Kategorie", 80), note: str(160), layout: z.enum(SECTION_LAYOUTS).optional(), items: z.array(menuItem).max(120), i18n: trMap(["title", "note"]) });
+const promo = z.object({ kicker: str(40), title: reqStr("Titel", 60), text: str(160), tag: str(30), image: imageUrl(), i18n: trMap(["kicker", "title", "text", "tag"]) });
 const reviewItem = z.object({ name: reqStr("Name", 60), text: reqStr("Text", 400), stars: z.number().int().min(1).max(5).default(5), when: str(30) });
 export type PromoData = z.infer<typeof promo>;
 export type ReviewData = z.infer<typeof reviewItem>;
@@ -251,6 +253,9 @@ export const CODE_TYPES: Record<CodeTypeId, CodeTypeDef> = {
       ratingCount: z.string().trim().max(7).default("").refine((v) => !v || /^\d[\d.]*$/.test(v), "Nur eine Zahl"),
       reviewUrl: optUrl(),
       reviews: z.array(reviewItem).max(12).default([]),
+      baseLang: z.enum(["de", "ar", "tr"]).default("de"),
+      langs: z.array(z.enum(["de", "ar", "tr"])).max(3).default([]),
+      i18n: trMap(["subtitle", "footer"], 600),
       layout: z.enum(["cards", "list", "grid", "elegant"]).default("cards"),
       template: z.string().max(24).default(""),
       style: z.enum(["modern", "bistro", "cafe", "street", "fine", "trattoria"]).default("modern"),

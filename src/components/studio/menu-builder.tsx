@@ -12,6 +12,7 @@ import { MENU_STYLES } from "@/lib/menu-styles";
 import { proxiedImage } from "@/lib/image-url";
 import { IMPORT_CHANNEL, bookmarkletHref, importCaptured, parseCapturePayload } from "@/lib/menu-capture";
 import { MenuFileImport } from "@/components/studio/menu-file-import";
+import { MENU_LANG_LABEL, type MenuLang } from "@/lib/menu-i18n";
 
 type Errors = Record<string, string>;
 
@@ -40,6 +41,7 @@ function normalize(sections: Partial<MenuSectionData>[]): MenuSectionData[] {
     title: s.title ?? "",
     note: s.note ?? "",
     layout: s.layout ?? "auto",
+    ...(s.i18n ? { i18n: s.i18n } : {}),
     items: (s.items ?? []).map((it) => ({ ...emptyItem(), ...it, variants: it.variants ?? [], badges: it.badges ?? [] })),
   }));
 }
@@ -150,7 +152,7 @@ export function LayoutPicker({ value, onChange }: { value: string; onChange: (v:
 }
 
 // ───────── Menu builder ─────────
-export function MenuBuilder({ value, onChange, errors, prefix }: { value: Partial<MenuSectionData>[]; onChange: (v: MenuSectionData[]) => void; errors: Errors; prefix: string }) {
+export function MenuBuilder({ value, onChange, errors, prefix, langs = [] }: { value: Partial<MenuSectionData>[]; onChange: (v: MenuSectionData[]) => void; errors: Errors; prefix: string; langs?: MenuLang[] }) {
   const l$ = useL();
   const sections = normalize(value);
   const [active, setActive] = useState(0);
@@ -271,6 +273,19 @@ export function MenuBuilder({ value, onChange, errors, prefix }: { value: Partia
                           })}
                         </div>
                       </div>
+                      {langs.map((lg) => {
+                        const tr = item.i18n?.[lg] ?? {};
+                        const put = (patch: Record<string, string>) => setItem(j, { i18n: { ...(item.i18n ?? {}), [lg]: { ...tr, ...patch } } });
+                        return (
+                          <div key={lg} className="rounded-xl border border-edge p-2.5">
+                            <p className="mb-1.5 text-[11px] font-bold text-faint">{MENU_LANG_LABEL[lg]}</p>
+                            <div className="grid gap-1.5">
+                              <Input value={tr.name ?? ""} placeholder={item.name} onChange={(e) => put({ name: e.target.value })} />
+                              <Input value={tr.description ?? ""} placeholder={item.description} onChange={(e) => put({ description: e.target.value })} />
+                            </div>
+                          </div>
+                        );
+                      })}
                       <div>
                         <p className="mb-1.5 text-[11px] font-bold text-faint"><L>{"Größen & Preise (optional)"}</L></p>
                         <div className="space-y-1.5">
