@@ -87,6 +87,16 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
 
     setPhase((ph) => (ph.kind === "work" ? { ...ph, step: 2, msg: "Kategorien werden zusammengeführt …" } : ph));
     const merged = mergePages(ok);
+    const flat = merged.sections.flatMap((s) => s.items);
+    const org = await fetch("/api/menu-import/organize", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sections: merged.sections.map((s) => ({ title: s.title, items: s.items.map((i) => [i.name, i.description].filter(Boolean).join(" – ")) })) }),
+    }).then((r) => r.json()).catch(() => null) as { ok?: boolean; categories?: { title: string; items: number[] }[] } | null;
+    if (org?.ok && org.categories?.length) {
+      const notes = new Map(merged.sections.map((s) => [s.title.toLowerCase(), s.note]));
+      merged.sections = org.categories.map((c) => ({ title: c.title, note: notes.get(c.title.toLowerCase()) ?? "", continued: false, items: c.items.map((i) => flat[i]).filter(Boolean) }));
+    }
     const secs = merged.sections
       .map((s) => ({ key: key(), title: s.title, note: s.note, items: s.items.map((it) => ({ ...it, key: key() })) }))
       .filter((s) => s.items.length);

@@ -8,13 +8,14 @@ import { proxiedImage } from "@/lib/image-url";
  * WebP, cached), retries the original URL once, and shows `fallback` instead
  * of a broken-image icon if the photo really cannot be loaded.
  */
-export function SmartImg({ src, width = 800, alt = "", className, fallback = null, eager = false }: {
+export function SmartImg({ src, width = 800, alt = "", className, fallback = null, eager = false, onSize }: {
   src: string;
   width?: number;
   alt?: string;
   className?: string;
   fallback?: React.ReactNode;
   eager?: boolean;
+  onSize?: (w: number, h: number) => void;
 }) {
   const [stage, setStage] = useState<{ src: string; n: number }>({ src, n: 0 });
   // reset when the source changes (editor preview)
@@ -29,6 +30,7 @@ export function SmartImg({ src, width = 800, alt = "", className, fallback = nul
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       referrerPolicy="no-referrer"
+      onLoad={onSize ? (e) => onSize(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight) : undefined}
       onError={() => setStage({ src, n: current + (url === src ? 2 : 1) })}
       className={className}
     />

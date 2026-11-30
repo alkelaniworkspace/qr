@@ -688,6 +688,7 @@ Return ONLY JSON, no prose:
 Rules:
 - Read the layout like a person: columns left to right, then top to bottom. Section headings become "title". A line under a heading that applies to all its dishes ("alle Pizzen mit Tomatensauce und Käse") goes into "note".
 - If the page starts with dishes before any heading, put them in a section with "continued": true and the title of the section they most likely belong to (or "" if unknown).
+- Every dish belongs to a section. Use the printed headings. If the page has no headings, or one heading covers clearly different kinds of dishes, group the dishes into sensible categories by type (e.g. Vorspeisen, Suppen, Salate, Grill, Teller, Sandwiches, Pizza, Pasta, Beilagen, Desserts, Getränke) in the menu's language.
 - "name": the dish name only, without its number, price, allergen codes or size. Keep the original language and spelling; fix only obvious OCR errors.
 - "description": ingredients or the short text under the name. Empty if none.
 - Prices: digits with comma decimals and no currency sign ("8,50"). Several prices for one dish (sizes, columns like "klein | groß", "0,3 l | 0,5 l", "Ø 26 | Ø 32") go into "sizes" with the column/size label; then leave "price" empty. A price "ab 7,50" stays "7,50".
@@ -757,4 +758,51 @@ export async function extractMenuPage(input: { image: string; mediaType: string;
     restaurant: { name: str(r.name).slice(0, 80), phone: str(r.phone).slice(0, 40), address: str(r.address).slice(0, 160), hours: String(r.hours ?? "").trim().slice(0, 400) },
     sections,
   };
+}
+
+
+// ───────── 6. Organise the merged menu into clean categories (text only) ─────────
+export interface OrganizeInput { title: string; items: string[] }
+/** Returns categories as lists of global item indices, or null when the AI is unavailable. */
+export async function organizeMenu(sections: OrganizeInput[]): Promise<{ title: string; items: number[] }[] | null> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return null;
+  let n = 0;
+  const listing = sections.map((s) => `## ${s.title || "(ohne Überschrift)"}\n` + s.items.map((it) => `${n++}: ${it}`).join("\n")).join("\n\n");
+  const prompt = `This is a restaurant menu read from a PDF or photos. Each dish has a number. Organise it into clear categories that a guest can navigate easily on a phone.
+
+Rules:
+- Keep good printed categories as they are (same name, same order).
+- Split a category that mixes clearly different kinds of dishes (e.g. grill plates, sandwiches and drinks together) into proper categories.
+- Merge duplicates (same category printed twice, e.g. on two pages) and tiny leftovers ("(ohne Überschrift)") into the category they belong to.
+- Category names: short, in the language of the menu, like on a professional menu (e.g. "Vorspeisen", "Vom Grill", "Teller", "Sandwiches", "Beilagen", "Desserts", "Heiße Getränke", "Kalte Getränke").
+- Order categories like a menu: starters, mains, sides, desserts, drinks.
+- Keep the dishes' order inside a category. Every number must appear exactly once.
+
+Return ONLY JSON: {"categories":[{"title":"","items":[0,1,2]}]}
+
+${listing.slice(0, 40000)}`;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: AI_MODEL(), max_tokens: 8000, messages: [{ role: "user", content: prompt }] }),
+    signal: AbortSignal.timeout(55000),
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const data = (await res.json().catch(() => null)) as { content?: { type: string; text?: string }[] } | null;
+  const raw = data?.content?.find((c) => c.type === "text")?.text ?? "";
+  try {
+    const parsed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { categories?: { title?: unknown; items?: unknown }[] };
+    const seen = new Set<number>();
+    const out = (parsed.categories ?? []).map((c) => ({
+      title: String(c.title ?? "").trim().slice(0, 80),
+      items: (Array.isArray(c.items) ? c.items : []).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < n && !seen.has(i) && (seen.add(i), true)),
+    })).filter((c) => c.items.length);
+    // Anything the model forgot keeps its old place at the end.
+    const missing = Array.from({ length: n }, (_, i) => i).filter((i) => !seen.has(i));
+    if (missing.length) out.push({ title: "Weitere Gerichte", items: missing });
+    return out.length ? out : null;
+  } catch {
+    return null;
+  }
 }

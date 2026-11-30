@@ -20,6 +20,11 @@
 /* cover */
 .sc-cover { height: 300px; position: relative; overflow: hidden; background: var(--accent-2); }
 .sc[data-hero="full"] .sc-cover { height: 430px; }
+.sc-cover[data-wide] { height: auto; aspect-ratio: var(--cover-ar); min-height: 170px; }
+.sc-cover[data-wide] .sc-cover-img { inset: 0; }
+.sc-cover[data-wide]:after { background: linear-gradient(rgba(0,0,0,.28), transparent 26%); }
+.sc-cover[data-wide] + .sc-prof { margin-top: -16px; }
+.sc-cover[data-wide] + .sc-prof .sc-logo { transform: translateY(-28px); margin-bottom: -16px; }
 .sc-cover-img { position: absolute; inset: -30px 0 0; will-change: transform; }
 .sc-cover-img img { width: 100%; height: 100%; object-fit: cover; }
 .sc-cover:after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.35), transparent 30%, transparent 55%, var(--pg-bg)); pointer-events: none; }

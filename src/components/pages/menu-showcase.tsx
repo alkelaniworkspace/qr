@@ -114,6 +114,7 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
   const [sheet, setSheet] = useState<[number, number] | null>(null);
   const [favs, setFavs] = useState<string[]>([]);
   const [bar, setBar] = useState(false);
+  const [coverAr, setCoverAr] = useState<{ src: string; ar: number } | null>(null);
   const [dark, setDark] = useState<boolean | null>(null);
   const [now, setNow] = useState<{ state: OpenState | null; line: number } | null>(null);
   useReveal(rootRef, [sections, query]);
@@ -165,6 +166,9 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
   const rating = s(c.rating).replace(".", ",");
   const ratingNum = Number(rating.replace(",", "."));
 
+  // Wide banners (often with text on them) are shown whole instead of cropped to a tall box.
+  const wide = t.hero !== "full" && !!coverAr && coverAr.src === s(c.cover) && coverAr.ar >= 1.3;
+
   const goto = (i: number) => {
     setActive(i);
     document.getElementById(sid(i))?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -177,8 +181,12 @@ export function ShowcaseMenu({ c, t }: { c: C; t: MenuTemplate }) {
   return (
     <div ref={rootRef} className="sc -mx-5 -mt-8" data-hero={t.hero ?? "card"}>
       {/* ───── header ───── */}
-      <div className={`sc-cover ${s(c.cover) ? "" : "sc-cover-art"}`}>
-        <div ref={coverRef} className="sc-cover-img">{s(c.cover) && <SmartImg src={s(c.cover)} width={1280} eager />}</div>
+      <div
+        className={`sc-cover ${s(c.cover) ? "" : "sc-cover-art"}`}
+        data-wide={wide ? "" : undefined}
+        style={wide ? ({ "--cover-ar": String(Math.min(coverAr!.ar, 3)) } as React.CSSProperties) : undefined}
+      >
+        <div ref={coverRef} className="sc-cover-img">{s(c.cover) && <SmartImg src={s(c.cover)} width={1280} eager onSize={(w, h) => h && setCoverAr({ src: s(c.cover), ar: w / h })} />}</div>
         <div className="sc-top">
           <span />
           <div>
