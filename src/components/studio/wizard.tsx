@@ -194,11 +194,12 @@ function WizardEditor({ init }: { init: Init }) {
   const posterQr = useMemo(() => (svg ? renderQrSvg(data, style, { size: 600, id: "poster" }) : ""), [svg, data, style]);
   const isPageLink = data.includes("/v#");
 
-  // Empty fields show their placeholder in the phone preview, so the page never looks blank.
+  // Only required fields (like the name) show their placeholder in the phone preview.
+  // Optional extras (rating, delivery time, hours …) stay hidden until the owner fills them.
   const previewContent = useMemo(() => {
     const out: Record<string, unknown> = { ...content };
     for (const f of def.fields) {
-      if ("placeholder" in f && f.placeholder && !String(out[f.name] ?? "").trim()) out[f.name] = f.placeholder;
+      if ("placeholder" in f && f.placeholder && "required" in f && f.required && !String(out[f.name] ?? "").trim()) out[f.name] = f.placeholder;
     }
     return out;
   }, [content, def]);

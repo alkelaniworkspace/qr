@@ -90,6 +90,7 @@ export function ContentForm({ type, fields, value, errors, onChange, userId }: P
               <div key={field.name} className="col-span-2">
                 <MenuImport
                   defaultOpen={!((value[field.name] as MenuSectionData[]) ?? []).length}
+                  empty={!((value[field.name] as MenuSectionData[]) ?? []).some((x) => x.items?.some((i) => i.name?.trim()))}
                   onImport={(menu, mode) => {
                     const current = (value[field.name] as MenuSectionData[]) ?? [];
                     const filled = (k: string, v?: string) => (v && !str(value[k]) ? { [k]: v } : {});

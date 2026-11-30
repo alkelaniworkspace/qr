@@ -20,9 +20,14 @@ export interface FileImportResult {
 
 type Row = PageSection["items"][number] & { key: string };
 type Sec = { key: string; title: string; note: string; items: Row[] };
-type Phase = { kind: "pick" } | { kind: "work"; step: number; msg: string; thumbs: string[]; done: number; total: number } | { kind: "review" };
+type Phase = { kind: "pick" } | { kind: "done"; sections: number; dishes: number; checks: string[] } | { kind: "work"; step: number; msg: string; thumbs: string[]; done: number; total: number } | { kind: "review" };
 
 let seq = 0;
+function toMenu(secs: Sec[]): MenuSectionData[] {
+  return secs
+    .filter((x) => x.items.some((i) => i.name.trim()))
+    .map((x) => ({ title: x.title.trim() || "Weitere Gerichte", note: x.note, layout: "auto" as const, items: x.items.filter((i) => i.name.trim()).map(strip) }));
+}
 function strip(row: Row) {
   const it: Partial<Row> = { ...row };
   delete it.key;
@@ -33,7 +38,7 @@ const key = () => `k${++seq}`;
 
 const STEPS = ["Dateien vorbereiten", "Karte lesen", "Kategorien & Preise ordnen"];
 
-export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult, mode: "replace" | "append") => void }) {
+export function MenuFileImport({ onImport, autoApply = false, onClose }: { onImport: (menu: FileImportResult, mode: "replace" | "append") => void; autoApply?: boolean; onClose?: () => void }) {
   const l$ = useL();
   const [phase, setPhase] = useState<Phase>({ kind: "pick" });
   const [error, setError] = useState<{ msg: string; upgrade?: boolean } | null>(null);
@@ -108,6 +113,13 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
     setInfo(merged.restaurant);
     setSource(files.length === 1 ? files[0].name : `${files.length} Dateien`);
     setError(missed ? { msg: `${missed} von ${total} Seiten konnten nicht gelesen werden. Der Rest ist unten.` } : null);
+    if (autoApply) {
+      // Empty menu: put everything straight into the menu, the editor below is the place to fix things.
+      const name = files.length === 1 ? files[0].name : `${files.length} Dateien`;
+      onImport({ ...merged.restaurant, sections: toMenu(secs), source: name }, "replace");
+      setPhase({ kind: "done", sections: secs.length, dishes: secs.reduce((n, x) => n + x.items.length, 0), checks: secs.flatMap((x) => x.items.filter((i) => i.check).map((i) => `${i.name}: ${i.check}`)) });
+      return;
+    }
     setPhase({ kind: "review" });
   }
 
@@ -115,16 +127,30 @@ export function MenuFileImport({ onImport }: { onImport: (menu: FileImportResult
   const updItem = (sk: string, ik: string, patch: Partial<Row>) => upd(sk, (s) => ({ ...s, items: s.items.map((it) => (it.key === ik ? { ...it, ...patch } : it)) }));
 
   function finish(mode: "replace" | "append") {
-    const clean: MenuSectionData[] = sections
-      .filter((s) => s.items.some((i) => i.name.trim()))
-      .map((s) => ({
-        title: s.title.trim() || "Weitere Gerichte",
-        note: s.note,
-        items: s.items.filter((i) => i.name.trim()).map(strip),
-      }));
-    onImport({ ...info, sections: clean, source }, mode);
+    onImport({ ...info, sections: toMenu(sections), source }, mode);
     setPhase({ kind: "pick" });
     setSections([]);
+    onClose?.();
+  }
+
+  // ── Done (applied straight into an empty menu) ──
+  if (phase.kind === "done") {
+    return (
+      <div className="mt-3 rounded-2xl border border-brand/40 bg-brand/[0.06] p-4">
+        <p className="flex items-center gap-2 font-semibold"><Check className="size-4 text-brand" /> {phase.dishes} <L>{"Gerichte in"}</L> {phase.sections} <L>{"Kategorien übernommen"}</L></p>
+        <p className="mt-1 text-sm text-dim"><L>{"Sie stehen jetzt unten in deiner Karte. Dort kannst du alles ändern, Fotos ergänzen oder löschen."}</L></p>
+        {phase.checks.length > 0 && (
+          <div className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">
+            <p className="flex items-center gap-1.5 font-semibold text-gold"><AlertTriangle className="size-4" /> {phase.checks.length} <L>{"zum Prüfen"}</L></p>
+            <ul className="mt-1.5 space-y-0.5 text-xs text-dim">{phase.checks.slice(0, 12).map((c, i) => <li key={i}>{c}</li>)}</ul>
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button type="button" onClick={() => { setPhase({ kind: "pick" }); onClose?.(); }}><L>{"Fertig"}</L></Button>
+          <Button type="button" variant="secondary" onClick={() => setPhase({ kind: "pick" })}><L>{"Neu hochladen"}</L></Button>
+        </div>
+      </div>
+    );
   }
 
   // ── Pick ──

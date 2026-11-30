@@ -59,7 +59,7 @@ export function StepDock({ step, reached, canOpen, onStep, backLabel, nextLabel,
                       active ? "bg-lime text-night" : done ? "bg-lime/90 text-night" : "border border-edge-strong text-faint")}>
                       {done && !active ? <Check className="size-4" strokeWidth={3} /> : n}
                     </span>
-                    {active && <span className="min-w-0 leading-tight"><span className="block whitespace-nowrap text-[11px] font-medium opacity-60"><L>{"Schritt"}</L> {n} <L>{"von 4"}</L></span><span className="block truncate text-[14px] font-bold"><L>{label}</L></span></span>}
+                    {active && <span className="min-w-0 leading-tight"><span className="block text-[11px] font-medium opacity-60"><L>{"Schritt"}</L> {n} <L>{"von 4"}</L></span><span className="block truncate text-[14px] font-bold"><L>{label}</L></span></span>}
                   </button>
                   {i < 3 && <span className={cn("h-[2px] w-4 shrink-0 rounded-full", n < step ? "bg-lime" : "bg-hi/15")} />}
                 </li>

@@ -337,7 +337,7 @@ export interface ImportedMenuData {
   source: string;
 }
 
-export function MenuImport({ onImport, defaultOpen = false }: { onImport: (menu: ImportedMenuData, mode: "replace" | "append") => void; defaultOpen?: boolean }) {
+export function MenuImport({ onImport, defaultOpen = false, empty = false }: { onImport: (menu: ImportedMenuData, mode: "replace" | "append") => void; defaultOpen?: boolean; empty?: boolean }) {
   const l$ = useL();
   const [open, setOpen] = useState(defaultOpen);
   const [tab, setTab] = useState<"file" | "url" | "browser" | "paste">("file");
@@ -467,7 +467,7 @@ export function MenuImport({ onImport, defaultOpen = false }: { onImport: (menu:
         ))}
       </div>
 
-      {tab === "file" && <MenuFileImport onImport={(m, mode) => { onImport(m, mode); setOpen(false); }} />}
+      {tab === "file" && <MenuFileImport autoApply={empty} onImport={onImport} onClose={() => setOpen(false)} />}
 
       {tab === "url" && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">

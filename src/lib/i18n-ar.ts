@@ -1,5 +1,7 @@
 /** Arabic app UI, keyed by the German text used in the code. Missing keys stay German. */
 export const AR: Record<string, string> = {
+ "Kategorien übernommen": "أقسام تمت إضافتها",
+ "Sie stehen jetzt unten in deiner Karte. Dort kannst du alles ändern, Fotos ergänzen oder löschen.": "صارت الآن بالأسفل في قائمتك. هناك تقدر تعدّل كل شيء، تضيف صوراً أو تحذف.",
  "Deine Karte ist noch leer": "قائمتك فارغة حالياً",
  "Importiere sie oben aus PDF, Foto oder Link. Oder lege deine erste Kategorie selbst an.": "استوردها من الأعلى من PDF أو صورة أو رابط. أو أنشئ أول قسم بنفسك.",
  "Erste Kategorie anlegen": "إنشاء أول قسم",
