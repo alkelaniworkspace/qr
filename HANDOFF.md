@@ -95,7 +95,7 @@ Read it before starting a task. Update the "Last state" and "Open items" section
 - The React-Compiler ESLint rules are strict (e.g. no assignments to `document.*` inside a component; move them into a helper function).
 - `verify-qr` imports `sticker-studio` → `content-form`. Anything that pulls in page CSS must be loaded lazily (`next/dynamic`), see `menu-template-picker.tsx`.
 
-## 7. Last state (2026-12-01)
+## 7. Last state (2026-12-09)
 
 Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new Showcase-style designs …"):
 
@@ -164,6 +164,12 @@ Done and pushed (commits "Menu: Showcase templates …" and "Hosted pages: new S
 - AI: `translateMenu` + `POST /api/menu-import/translate` (Pro/Business/admin, 60/h). Natural menu language per country (prompt has examples per language), not word by word. Client sends parts of ~45 dishes in parallel per language.
 - Guest page: Showcase has a language switch top-left on the cover (DE / عربي / TR); choice saved in localStorage `qlick.menuLang`, else the phone language if offered. Arabic switches the menu (and the dish sheet) to `dir="rtl"`; prices, times and chips are bidi-isolated. Category icons use the original title (`srcTitle`). Classic menu engine: `ClassicMenu` in `menu-lang.tsx` adds a small switch above the menu.
 - Not tested against the live AI (no key here); mocked locally. Test a real translation in production.
+
+### Session 2026-12-09: lost Supabase access, backup
+- **Nobody can open the Supabase project `qcpjgmdzlhauydkangqh` (name "QrCodes") right now.** The Supabase connector is on a7mad.kelani@gmail.com (orgs: MyBrand, a7mad.kelani's Org [Pro]); the owner checked alkelaniworkspace (GitHub), a7mad.kelani, "Ahmad Alkelani" and GitHub zaatarinow9: the project is in none of them. The site itself runs fine (keys in Vercel). Support ticket SU-577749 (free plan, no guaranteed answer); advised to re-file from the dashboard support form under the Pro org.
+- `SUPABASE_SECRET_KEY` is a Vercel "sensitive" env var: it cannot be read back, only used by the running app.
+- New read-only backup: `GET /api/admin/backup` (admin only, `requireAdmin`) returns `qlick-backup-YYYY-MM-DD.json.gz` with all tables, auth users (no passwords) and the storage file list. Button "Sicherung herunterladen" on `/admin`.
+- If access does not come back: plan = new project "Qlick" in a known org, apply all migrations from `supabase/migrations`, import the backup (same slugs, so printed codes keep working), copy storage files, test on a preview deployment, then switch the Vercel env vars (old project stays untouched for rollback).
 
 ## 8. Open items / ideas
 

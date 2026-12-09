@@ -1,5 +1,8 @@
 /** Arabic app UI, keyed by the German text used in the code. Missing keys stay German. */
 export const AR: Record<string, string> = {
+ "Datensicherung": "نسخة احتياطية",
+ "Alle Codes, Inhalte, Konten, Formulare, Scans und die Liste aller Dateien als eine Datei. Nur lesen, es wird nichts geändert.": "كل الأكواد والمحتوى والحسابات والنماذج والمسحات وقائمة كل الملفات بملف واحد. قراءة فقط، ما بيتغيّر شي.",
+ "Sicherung herunterladen": "تنزيل النسخة الاحتياطية",
  "Sprachen der Karte": "لغات القائمة",
  "Gäste wählen die Sprache oben auf der Seite. Die Übersetzung schreibt Gerichte so, wie man sie im Land kennt, nicht Wort für Wort.": "الضيوف يختارون اللغة أعلى الصفحة. الترجمة تكتب الأطباق كما تُعرف في البلد، وليس كلمة بكلمة.",
  "Deine Karte ist geschrieben auf": "قائمتك مكتوبة بـ",

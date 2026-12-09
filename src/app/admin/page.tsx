@@ -1,6 +1,6 @@
 import { L } from "@/components/i18n/lang-provider";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { requireAdmin, ACTION_LABEL, type AdminOverview, type AdminUser, type AuditRow } from "@/lib/admin";
 import { CODE_TYPES } from "@/lib/codes/types";
 import { Avatar, Bars, Kpi, PlanBadge, ProviderBadge, ago, nf } from "@/components/admin/bits";
@@ -18,6 +18,14 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="mt-8 animate-rise space-y-6">
+      <div className="card flex flex-wrap items-center gap-4 p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-lime text-night"><Download className="size-5" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold"><L>{"Datensicherung"}</L></p>
+          <p className="text-sm text-dim"><L>{"Alle Codes, Inhalte, Konten, Formulare, Scans und die Liste aller Dateien als eine Datei. Nur lesen, es wird nichts geändert."}</L></p>
+        </div>
+        <a href="/api/admin/backup" download className="btn-cta inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold"><L>{"Sicherung herunterladen"}</L></a>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Nutzer" value={ov.users ?? 0} sub={`+${ov.users_7d ?? 0} diese Woche · +${ov.users_30d ?? 0} in 30 Tagen`} tone="lime" />
         <Kpi label="Aktiv in 7 Tagen" value={ov.active_7d ?? 0} sub="mindestens einmal angemeldet" />
